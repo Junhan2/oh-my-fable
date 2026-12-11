@@ -33,6 +33,7 @@ oh-my-fable/
 ├── tests/context-size.sh      keeps the injected text under the hook's 10,000-character cap (`bash tests/context-size.sh`)
 ├── tests/hook-input.sh       runs the hook on fake inputs: modes, subagents, block N (`bash tests/hook-input.sh`)
 ├── tests/guide-drift.sh      checks every injected sentence against the live guides (`bash tests/guide-drift.sh`); sentences the plugin wrote are in `tests/guide-drift-allow.txt`, the guides' headings in `tests/guide-headings/`
+├── tests/ablate.sh           measures what each always-on paragraph is worth on one model by running the evals with one paragraph removed at a time (`bash tests/ablate.sh --model sonnet --dry-run`); paragraph ids in `tests/ablate-blocks.txt`
 ├── .github/workflows/guide-drift.yml runs that check weekly and opens an issue, or comments on the open one, when it fails
 ├── evals/                     `claude plugin eval` suite: 8 cases, deterministic graders
 ├── docs/                      detail pages (how it works, setup and environments, symptom to fix, FAQ, layout and contributing)

@@ -1,0 +1,19 @@
+# Paragraphs tests/ablate.sh can take out one at a time: "<id> <marker>". The filter drops every injected paragraph
+# that contains a marker of the chosen id, wherever the hooks inject it (session start, subagent start, tool calls).
+# Block letters of skills/fable/references/prompt-blocks.md: not-watching, assess, finish and caution are block A;
+# early-stop M, obstacles O, scope D, deliver L, edits C, recap E, format I, stop-after-checks N. as-written is the
+# plugin's own line. stop-after-checks only appears in sessions at xhigh or max effort.
+not-watching You are operating autonomously.
+early-stop A message with no tool call in it ends your turn
+obstacles You may meet ordinary obstacles
+assess Exception: when the user is describing a problem
+finish Before ending your turn, check your last paragraph.
+caution Before running a command that changes system state
+scope If, while working or testing, you find a pre-existing bug
+deliver Deliver what was asked, at the scope intended.
+edits The number of tokens used to edit files is best minimized
+recap Close with a short recap that stands on its own
+as-written Put anything the user needs to read as written
+format Use lists and bullet points when asked to
+stop-after-checks the user's standing rule for that level follows.
+stop-after-checks When the work the user asked for is done and its checks pass, stop and report.

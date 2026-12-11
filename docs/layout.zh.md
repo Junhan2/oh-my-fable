@@ -33,6 +33,7 @@ oh-my-fable/
 ├── tests/context-size.sh      检查钩子注入的文字不超过 1 万字符上限（`bash tests/context-size.sh`）
 ├── tests/hook-input.sh       用模拟的钩子输入检查模式、子代理和模块 N 的行为（`bash tests/hook-input.sh`）
 ├── tests/guide-drift.sh      把注入的每一句与官方指南原文逐句对照（`bash tests/guide-drift.sh`）；插件自己写的句子在 `tests/guide-drift-allow.txt`，指南小标题在 `tests/guide-headings/`
+├── tests/ablate.sh           逐段衡量常驻规则在某个模型上的作用：每次去掉一段再跑评测（`bash tests/ablate.sh --model sonnet --dry-run`）；段落列表见 `tests/ablate-blocks.txt`
 ├── .github/workflows/guide-drift.yml 每周运行上述对照，不一致时开 issue，或在已开的 issue 下留言
 ├── evals/                     `claude plugin eval` 评测集：8 个用例，按规则判分，不用模型评判
 ├── docs/                      详细文档（工作原理、设置与环境、症状对处方、常见问题、结构与贡献）
