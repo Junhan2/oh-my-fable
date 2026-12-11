@@ -34,7 +34,7 @@
 #      this plugin copy, says to start a new session instead of refreshing)
 #   3. any other rules/oh-my-fable.md (user-managed): hook stays silent
 #   4. nothing else: the hook carries everything (hook only)
-# Effort: when the level resolved at SessionStart is xhigh or max, the hook also adds effort-high.md (block N, from
+# Effort: at the first tool call that runs at xhigh or max, the PostToolUse hook adds effort-high.md (block N, from
 # the Sonnet 5.5 guide: stop after the checks pass, no self-started review rounds) in states 2 and 4.
 # Subagents: Explore, Plan and web-fetch never load CLAUDE.md or rules files ("The built-in Explore, Plan, and
 # web-fetch agents skip this", subagents doc), so they get the short rules from this hook whenever the plugin is
@@ -59,53 +59,79 @@ CFG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"   # Claude Code moves settings, rules 
 GLOBAL="$CFG/oh-my-fable.json"
 LOCAL="$PROJ/.claude/oh-my-fable.json"
 STATUS=false; [ "${1:-}" = "--status" ] && STATUS=true
-# PostToolUse runs on every tool call, so it leaves at once unless the live level is xhigh or max. Claude Code sets
-# CLAUDE_EFFORT for this event, and the input's effort.level too (hooks doc, common input fields; both seen 2026-12-11
-# on 2.1.345). When the variable is empty the input decides, below.
+# The plugin's data folder (CLAUDE_PLUGIN_DATA, kept across updates) is used only when its name carries the plugin's
+# id; a path without it was inherited from another plugin's process and is not ours to write to. NMARK records that
+# block N is in this session's context, so PostToolUse adds it once. Hook processes get the session id in
+# CLAUDE_CODE_SESSION_ID (env-vars doc: it "matches the session_id field in the hook JSON input").
+case "${CLAUDE_PLUGIN_DATA:-}" in *oh-my-fable*) OURS=true;; *) OURS=false;; esac
+SID="${CLAUDE_CODE_SESSION_ID:-}"; SID="${SID//[^A-Za-z0-9-]/}"
+NMARK="${CLAUDE_PLUGIN_DATA:-}/effort-n/$SID"
+# PostToolUse runs on every tool call, so it leaves at once, before reading its input, unless the live level is xhigh
+# or max and N is not in this context yet. Claude Code sets CLAUDE_EFFORT for this event, and the input's effort.level
+# too (hooks doc, common input fields; both seen 2026-12-11 on 2.1.345); when the variable is empty the input decides,
+# below. Leaving without reading the input is safe: a hook that never read a 360 KB tool result ran clean (same day).
 POST_TOOL=false
 if [ "${1:-}" = "--post-tool-use" ]; then
   POST_TOOL=true
-  case "${CLAUDE_EFFORT:-}" in xhigh|max|"") ;; *) cat >/dev/null 2>&1; exit 0;; esac
+  case "${CLAUDE_EFFORT:-}" in xhigh|max|"") ;; *) exit 0;; esac
+  # without the data folder the hook cannot remember adding N, so it adds nothing rather than repeat N on every call
+  [ "$OURS" = true ] || exit 0
+  [ -n "$SID" ] && [ -f "$NMARK" ] && exit 0
 fi
 
 # hook input (JSON on stdin); empty when run by hand or with --status
 IN=""
 if [ "$STATUS" = false ] && [ ! -t 0 ]; then IN="$(cat 2>/dev/null || true)"; fi
-jget() { printf '%s' "$IN" | tr -d '[:space:]' | grep -o "\"$1\":\"[^\"]*\"" | head -1 | sed 's/^[^:]*://; s/"//g'; }
-EVENT="$(jget hook_event_name)"; SOURCE="$(jget source)"; AGENT="$(jget agent_type)"
+# jset VAR KEY: the first "KEY": "value" of the input into VAR, with bash's own matching. A pipeline of small tools per
+# field made a session start take about a second on Windows, where every new process is slow (measured on a GitHub
+# runner, 2026-12-11).
+jset() {
+  local re="\"$2\"[[:space:]]*:[[:space:]]*\"([^\"]*)\""
+  if [[ $IN =~ $re ]]; then printf -v "$1" '%s' "${BASH_REMATCH[1]}"; else printf -v "$1" '%s' ''; fi
+}
+jset EVENT hook_event_name; jset SOURCE source; jset AGENT agent_type; jset AGENT_ID agent_id
+if [ -z "$SID" ]; then jset SID session_id; SID="${SID//[^A-Za-z0-9-]/}"; NMARK="${CLAUDE_PLUGIN_DATA:-}/effort-n/$SID"; fi
 # a fork inherits the whole conversation, these rules included (sub-agents doc): nothing to add, so stop before any work
 [ "$EVENT" = SubagentStart ] && [ "$AGENT" = fork ] && exit 0
-# The plugin's data folder (CLAUDE_PLUGIN_DATA, kept across updates) is used only when its name carries the plugin's
-# id; a path without it was inherited from another plugin's process and is not ours to write to. NMARK records that
-# block N is in this session's context, so PostToolUse adds it once.
-case "${CLAUDE_PLUGIN_DATA:-}" in *oh-my-fable*) OURS=true;; *) OURS=false;; esac
-SID="$(jget session_id | tr -cd 'A-Za-z0-9-')"
-NMARK="${CLAUDE_PLUGIN_DATA:-}/effort-n/$SID"
 if [ "$POST_TOOL" = true ]; then
   LIVE="${CLAUDE_EFFORT:-}"
-  [ -n "$LIVE" ] || LIVE="$(printf '%s' "$IN" | tr -d '[:space:]' | grep -o '"effort":{[^}]*}' | grep -o '"level":"[a-z]*"' | head -1 | sed 's/.*:"//; s/"//')"
+  if [ -z "$LIVE" ]; then
+    re='"effort"[[:space:]]*:[[:space:]]*\{[^}]*"level"[[:space:]]*:[[:space:]]*"([a-z]+)"'
+    [[ $IN =~ $re ]] && LIVE="${BASH_REMATCH[1]}"
+  fi
   case "$LIVE" in xhigh|max) ;; *) exit 0;; esac
-  # Inside a subagent (agent_id set) the level is the subagent's own, and N is for the main session. Without the data
-  # folder the hook cannot remember adding N, so it adds nothing rather than repeat N on every call.
-  { [ "$OURS" = true ] && [ -n "$SID" ] && [ ! -f "$NMARK" ] && [ -z "$(jget agent_id)" ]; } || exit 0
+  # inside a subagent (agent_id set) the level is the subagent's own, and N is for the main session
+  { [ -n "$SID" ] && [ ! -f "$NMARK" ] && [ -z "$AGENT_ID" ]; } || exit 0
 fi
 # SessionStart inside a subagent that compacted carries agent_id and agent_type (changelog 2.1.323). agent_id alone can
 # also mark an in-process teammate, and agent_type alone a main session started with --agent (hooks doc, common input
 # fields), so it takes both.
 SUBAGENT=false
 [ "$EVENT" = SubagentStart ] && SUBAGENT=true
-[ "$EVENT" = SessionStart ] && [ -n "$AGENT" ] && [ -n "$(jget agent_id)" ] && SUBAGENT=true
+[ "$EVENT" = SessionStart ] && [ -n "$AGENT" ] && [ -n "$AGENT_ID" ] && SUBAGENT=true
 
-# read a JSON string/bool value for key $2 from file $1, ignoring whitespace; empty if absent
-val() { [ -f "$1" ] || return 0; tr -d '[:space:]' < "$1" | grep -o "\"$2\":\"\{0,1\}[A-Za-z-]*" | head -1 | sed 's/.*://; s/"//g'; }
-# JSON string escaping for the text files (backslash, quote, tab, newline)
-jesc() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/	/\\t/g' | awk 'NR>1{printf "\\n"} {printf "%s", $0}'; }
-VERSION="$(grep -o '"version": *"[^"]*"' "$HERE/../.claude-plugin/plugin.json" 2>/dev/null | head -1 | sed 's/.*: *"//; s/"//')"
+# fval FILE KEY: a JSON string or bool value from a small config file into VAL; empty if the file or key is absent
+fval() {
+  VAL=""; [ -f "$1" ] || return 0
+  local t re="\"$2\"[[:space:]]*:[[:space:]]*\"?([A-Za-z-]*)"
+  t="$(<"$1")"; [[ $t =~ $re ]] && VAL="${BASH_REMATCH[1]}"; return 0
+}
+# jesc TEXT: JSON string escaping (backslash, quote, tab, newline) into JESC, in bash itself. Carriage returns are
+# dropped: a CRLF checkout of the text files (Git for Windows' default) must not put raw control characters in the JSON.
+jesc() {
+  local s=$1
+  s=${s//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\t'/\\t}; s=${s//$'\r'/}; s=${s//$'\n'/\\n}
+  JESC=$s
+}
+# rd FILE: a text file into TXT, without carriage returns and without trailing newlines
+rd() { TXT="$(<"$1")"; TXT="${TXT//$'\r'/}"; while [ "${TXT%$'\n'}" != "$TXT" ]; do TXT="${TXT%$'\n'}"; done; }
+VERSION=""; t="$(<"$HERE/../.claude-plugin/plugin.json")"; re='"version"[[:space:]]*:[[:space:]]*"([^"]*)"'
+[[ $t =~ $re ]] && VERSION="${BASH_REMATCH[1]}"
 
 ENABLED=true; MODE=auto; DELIVERY=hook
-[ "$(val "$GLOBAL" enabled)" = "false" ] && ENABLED=false
-[ "$(val "$LOCAL" enabled)" = "false" ] && ENABLED=false
-m="$(val "$GLOBAL" mode)"; case "$m" in interactive|unattended) MODE="$m";; esac
+fval "$GLOBAL" enabled; [ "$VAL" = false ] && ENABLED=false
+fval "$LOCAL" enabled; [ "$VAL" = false ] && ENABLED=false
+fval "$GLOBAL" mode; case "$VAL" in interactive|unattended) MODE="$VAL";; esac
 AUTO=""; MODE_WHY="pinned in $GLOBAL"
 if [ "$MODE" = auto ]; then
   AUTO=" (auto)"
@@ -115,10 +141,11 @@ if [ "$MODE" = auto ]; then
        else MODE=interactive; MODE_WHY="entrypoint ${CLAUDE_CODE_ENTRYPOINT:-(none)}, no CLAUDE_JOB_DIR"; fi;;
   esac
 fi
-d="$(val "$GLOBAL" delivery)"; [ -n "$d" ] && DELIVERY="$d"
+fval "$GLOBAL" delivery; [ -n "$VAL" ] && DELIVERY="$VAL"
 
 # Where do the base rules come from? STATE: disabled | claude-md | rules-file | user-rules | hook-only
-STATE=hook-only; BASE=""; RULES_V=""; PLUGIN_V="$(grep -o 'oh-my-fable:rules v[0-9]*' "$HERE/rules-file.md" | head -1 | sed 's/.*v//')"
+STATE=hook-only; BASE=""; RULES_V=""; RULES_TEXT=""; PLUGIN_V=""; vre='oh-my-fable:rules v([0-9]+)'
+t="$(<"$HERE/rules-file.md")"; [[ $t =~ $vre ]] && PLUGIN_V="${BASH_REMATCH[1]}"
 for f in "$CFG/CLAUDE.md" "$PROJ/CLAUDE.md" "$PROJ/.claude/CLAUDE.md"; do
   [ -f "$f" ] && grep -q 'oh-my-fable:start' "$f" && { STATE=claude-md; BASE="$f"; break; }
 done
@@ -126,7 +153,7 @@ if [ "$STATE" = hook-only ]; then
   for f in "$PROJ/.claude/rules/oh-my-fable.md" "$CFG/rules/oh-my-fable.md"; do
     [ -f "$f" ] || continue
     BASE="$f"
-    RULES_V="$(grep -o 'oh-my-fable:rules v[0-9]*' "$f" | head -1 | sed 's/.*v//')"
+    RULES_TEXT="$(<"$f")"; [[ $RULES_TEXT =~ $vre ]] && RULES_V="${BASH_REMATCH[1]}"
     if [ -n "$RULES_V" ]; then STATE=rules-file; else STATE=user-rules; fi
     break
   done
@@ -134,95 +161,19 @@ fi
 [ "$STATE" = hook-only ] && [ "$DELIVERY" = claude-md ] && STATE=claude-md   # config says CLAUDE.md, section not found yet
 [ "$ENABLED" = true ] || STATE=disabled
 
-# effort, shown in the startup status line and used for the xhigh/max paragraph. Claude Code sets CLAUDE_EFFORT (and
-# the effort input field) only inside tool-use contexts, never for SessionStart (hooks doc, common input fields;
-# measured on 2.1.280), so a CLAUDE_EFFORT seen at SessionStart was inherited from a parent session's Bash tool and
-# describes that session: ignored. With --status (run by the Bash tool inside the session) CLAUDE_EFFORT is the live
-# level and wins. Otherwise: the env override, then the user settings file, where modelSettings.<canonical
-# model>.effortLevel beats the top-level effortLevel, then the model's default (model-config doc). A maxEffortLevel
-# (modelSettings.<model>.maxEffortLevel, else top-level) caps whatever was resolved, the default included (settings
-# reference). Only the user settings file is read; levels and caps from project or managed settings are not seen.
-# `claude -p` sends SessionStart no model field (measured 2026-09-29 on 2.1.284), so headless runs resolve effort
-# only from CLAUDE_CODE_EFFORT_LEVEL; without it the status line shows none and block N is not added. After /clear or
-# a compaction the model can be omitted too (hooks doc); the session keeps the model it ran, normally the one /model
-# saved to the user settings' `model` field (model-config doc), so there it is read from that field.
-# Per model: the default effort and whether a user-scope top-level effortLevel is ignored ("Opus 5.5 and models
-# released after it", model-config doc). Fable 5.2 shipped after Opus 5.5: `medium` in Claude Code (its API default is
-# `high`) and the top-level key ignored. When a model ships, extend this table, and the alias map in
-# model_from_settings when an alias moves to it.
-model_traits() {   # sets DEFAULT_EFFORT and IGNORES_TOP for model $1
-  IGNORES_TOP=false
-  case "$1" in
-    claude-opus-5-5*|claude-sonnet-5-5*|claude-haiku-5-5*|claude-fable-5-2*) DEFAULT_EFFORT=medium; IGNORES_TOP=true;;
-    claude-opus-4-7*) DEFAULT_EFFORT=xhigh;;
-    *) DEFAULT_EFFORT=high;;
-  esac
-}
-canon() { printf '%s' "$1" | sed 's/\[1m\]$//; s/-[0-9]\{8\}$//'; }   # canonical id: no [1m], no date suffix
-# The settings' model in Claude Code's order (ANTHROPIC_MODEL, settings, ANTHROPIC_DEFAULT_MODEL). An alias maps to
-# what it means on the Anthropic API today (model-config alias table); with a third-party provider aliases mean older
-# models, so only the ANTHROPIC_DEFAULT_<FAMILY>_MODEL overrides count. best, opusplan and default stay unknown.
-# `fable` means Fable 5.2, except in Claude apps gateway sessions, where it means Fable 5 (model-config doc); the hook
-# has no signal for such a session, so after /clear or a compaction there it reads Fable 5.2's default.
-model_from_settings() {
-  local m over def
-  m="${ANTHROPIC_MODEL:-}"
-  [ -n "$m" ] || m="$(printf '%s' "$SJ" | top_val model)"
-  [ -n "$m" ] || m="${ANTHROPIC_DEFAULT_MODEL:-}"
-  m="$(canon "$m")"
-  case "$m" in
-    opus)   over="${ANTHROPIC_DEFAULT_OPUS_MODEL:-}";   def=claude-opus-5-5;;
-    sonnet) over="${ANTHROPIC_DEFAULT_SONNET_MODEL:-}"; def=claude-sonnet-5-5;;
-    haiku)  over="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-}";  def=claude-haiku-5-5;;
-    fable)  over="${ANTHROPIC_DEFAULT_FABLE_MODEL:-}";  def=claude-fable-5-2;;
-    claude-*) printf '%s' "$m"; return 0;;
-    *) return 0;;
-  esac
-  if [ -n "$over" ]; then canon "$over"; return 0; fi
-  [ -n "${CLAUDE_CODE_USE_BEDROCK:-}${CLAUDE_CODE_USE_VERTEX:-}${CLAUDE_CODE_USE_FOUNDRY:-}${CLAUDE_CODE_USE_ANTHROPIC_AWS:-}${CLAUDE_CODE_USE_MANTLE:-}" ] || echo "$def"
-}
-level_rank() { case "$1" in low) echo 1;; medium) echo 2;; high) echo 3;; xhigh) echo 4;; max) echo 5;; *) echo 0;; esac; }
-key_val() { grep -o "\"$1\":\"[^\"]*\"" | head -1 | sed 's/^[^:]*://; s/"//g'; }   # first "key":"value" on stdin
-top_val() { sed "s/\"[^\"]*\":{[^{}]*\"$1\":\"[^\"]*\"[^{}]*}//g" | key_val "$1"; }   # the same, outside per-model objects
-EFFORT=""; SRC=""; HIGH_EFFORT=false; MODEL_NOTE=""
-SJ=""; [ "$SUBAGENT" = false ] && [ "$POST_TOOL" = false ] && [ -f "$CFG/settings.json" ] && SJ="$(tr -d '[:space:]' < "$CFG/settings.json")"
-# resolve_effort: sets EFFORT, SRC and HIGH_EFFORT for $MODEL (may be empty); MODEL_NOTE follows a source read for it
-resolve_effort() {
-  EFFORT=""; SRC=""; HIGH_EFFORT=false
-  MOBJ=""; [ -n "$MODEL" ] && MOBJ="$(printf '%s' "$SJ" | grep -o "\"$MODEL\":{[^}]*}")"
-  if [ "$STATUS" = true ] && [ -n "${CLAUDE_EFFORT:-}" ]; then EFFORT="$CLAUDE_EFFORT"; SRC=live
-  elif [ -n "${CLAUDE_CODE_EFFORT_LEVEL:-}" ]; then EFFORT="$CLAUDE_CODE_EFFORT_LEVEL"; SRC=env
-  elif [ -n "$MODEL" ]; then
-    model_traits "$MODEL"
-    PER_MODEL="$(printf '%s' "$MOBJ" | key_val effortLevel)"
-    TOP=""; IGNORED=""; [ -n "$PER_MODEL" ] || TOP="$(printf '%s' "$SJ" | top_val effortLevel)"
-    if [ -n "$TOP" ] && [ "$IGNORES_TOP" = true ]; then IGNORED=", top-level effortLevel $TOP ignored"; TOP=""; fi
-    if [ -n "$PER_MODEL" ]; then EFFORT="$PER_MODEL"; SRC=saved
-    elif [ -n "$TOP" ]; then EFFORT="$TOP"; SRC=settings
-    else EFFORT="$DEFAULT_EFFORT"; SRC="model default$IGNORED"; fi
-    SRC="$SRC$MODEL_NOTE"
-  fi
-  CAP="$(printf '%s' "$MOBJ" | key_val maxEffortLevel)"; [ -n "$CAP" ] || CAP="$(printf '%s' "$SJ" | top_val maxEffortLevel)"
-  if [ -n "$EFFORT" ] && [ "$(level_rank "$CAP")" -gt 0 ] && [ "$(level_rank "$EFFORT")" -gt "$(level_rank "$CAP")" ]; then
-    SRC="$SRC, $EFFORT → $CAP by maxEffortLevel"; EFFORT="$CAP"
-  fi
-  case "$EFFORT" in xhigh|max) HIGH_EFFORT=true;; esac
-}
+# Effort is not read at session start any more. Up to 2.9.0's first draft the hook resolved it from the user settings
+# file and a table of model defaults, to show it in the status line and to add block N at SessionStart. That guess was
+# wrong whenever the level came from somewhere else, three times on 2026-12-11: --effort max shown as medium,
+# --effort low shown as "xhigh (saved)" under Claude Code's own "low effort" header (with N added to a low-effort
+# session), and a model switch said to run at xhigh while the requests went out at max. The live level is exact where
+# it matters: Claude Code gives it to PostToolUse, which adds N once per context (above and below). So the hook reads
+# no settings file, and no model table needs a new line when a model ships.
 P2=$'\n\n'
-# block N with a one-line lead-in: $1 states the level and where it comes from
-high_paragraph() { printf '%s' "$1; the user's standing rule for that level follows.$P2$(cat "$HERE/effort-high.md")"; }
-n_mark() { { mkdir -p "${NMARK%/*}" && : > "$NMARK"; } 2>/dev/null; }   # needs OURS and SID; fails when it cannot write
-# The same, but it also fails when the marker is already there (noclobber creates the file or fails, in one step):
-# parallel tool calls run their PostToolUse hooks at the same time, and only one of them may add N.
+# block N with a one-line lead-in: $1 states the level
+high_paragraph() { rd "$HERE/effort-high.md"; printf '%s' "$1; the user's standing rule for that level follows.$P2$TXT"; }
+# Claim the marker: fails when it is already there (noclobber creates the file or fails, in one step) or cannot be
+# written. Parallel tool calls run their PostToolUse hooks at the same time, and only one of them may add N.
 n_claim() { mkdir -p "${NMARK%/*}" 2>/dev/null && ( set -C; : > "$NMARK" ) 2>/dev/null; }
-if [ "$STATUS" = true ] || [ -z "$EVENT" ] || [ "$EVENT" = SessionStart ]; then
-  MODEL="$(canon "$(jget model)")"
-  if [ -z "$MODEL" ] && [ "$EVENT" = SessionStart ] && [ "$SOURCE" != startup ]; then
-    MODEL="$(model_from_settings)"; [ -n "$MODEL" ] && MODEL_NOTE=", model $MODEL from settings"
-  fi
-  resolve_effort
-fi
-EFFORT_SHOWN="${EFFORT:+ · effort $EFFORT ($SRC)}"; [ -n "$EFFORT" ] || EFFORT="(not known at session start; /effort shows it)"
 
 case "$STATE" in
   claude-md)  HOW="CLAUDE.md section; hook silent";;
@@ -231,7 +182,7 @@ case "$STATE" in
   hook-only)  HOW="hook only";;
   disabled)   HOW="disabled by config";;
 esac
-STATUS_LINE="oh-my-fable ${VERSION:-?} · mode $MODE$AUTO · rules: $HOW$EFFORT_SHOWN"
+STATUS_LINE="oh-my-fable ${VERSION:-?} · mode $MODE$AUTO · rules: $HOW"
 # a rules file newer than this plugin copy: the session started before an update, or this folder's plugin is older
 NOTICE=""
 if [ "$STATE" = rules-file ] && [ -n "$PLUGIN_V" ]; then
@@ -264,6 +215,10 @@ if [ "$STATUS" = true ]; then
     *) SUB="base file reaches regular subagents; Explore, Plan and web-fetch get the short rules from the hook";;
   esac
   JOB="${CLAUDE_JOB_DIR:+set}"
+  # run by the Bash tool inside a session, CLAUDE_EFFORT is that session's live level
+  if [ -n "${CLAUDE_EFFORT:-}" ]; then EFFORT="$CLAUDE_EFFORT"; SRC=live
+  elif [ -n "${CLAUDE_CODE_EFFORT_LEVEL:-}" ]; then EFFORT="$CLAUDE_CODE_EFFORT_LEVEL"; SRC=env
+  else EFFORT="(not known outside a session; /effort shows it)"; SRC="(n/a)"; fi
   printf 'plugin_version: %s\nconfig_dir: %s\nproject_dir: %s\nentrypoint: %s\nenabled: %s\nmode: %s%s\nmode_reason: %s\njob_dir: %s\nsession_attended: %s\ndelivery_config: %s\nrules_source: %s\nbase_file: %s\nrules_file_version: %s\nplugin_rules_version: %s\neffort: %s\neffort_source: %s\nsubagents: %s\nnotice: %s\n' \
     "${VERSION:-?}" "$CFG" "$PROJ" "${CLAUDE_CODE_ENTRYPOINT:-(none)}" "$ENABLED" "$MODE" "$AUTO" "$MODE_WHY" "${JOB:-(not set)}" \
     "${CLAUDE_CODE_SESSION_ATTENDED:-(not set)} (reference only: not documented, not used for the mode)" "$DELIVERY" "$STATE" "${BASE:-(none)}" "${RULES_V:-(n/a)}" "${PLUGIN_V:-?}" "$EFFORT" "${SRC:-(n/a)}" "$SUB" "${NOTICE:-(none)}"
@@ -279,7 +234,8 @@ if [ "$SUBAGENT" = true ]; then
     hook-only) ;;
     *) case "$AGENT" in Explore|Plan|web-fetch) ;; *) exit 0;; esac;;
   esac
-  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$EVENT" "$(jesc < "$HERE/subagent.md")"
+  rd "$HERE/subagent.md"; jesc "$TXT"
+  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$EVENT" "$JESC"
   exit 0
 fi
 
@@ -292,7 +248,8 @@ fi
 if [ "$POST_TOOL" = true ]; then
   case "$STATE" in rules-file|hook-only) ;; *) exit 0;; esac
   n_claim || exit 0
-  printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "$(high_paragraph "Effort for this session is now $LIVE" | jesc)"
+  jesc "$(high_paragraph "Effort for this session is now $LIVE")"
+  printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "$JESC"
   exit 0
 fi
 
@@ -307,43 +264,40 @@ else MODE_LEAD="This session was started headless (entrypoint ${CLAUDE_CODE_ENTR
 # plugin's own sentence replaces that one; the rest is unchanged. tests/hook-input.sh fails when the replacement misses.
 U_SENT="The user is not watching in real time and cannot answer questions mid-task, so asking 'Want me to…?' or 'Shall I…?' will block the work."
 BG_SENT="This session runs as a background job. The user may check in, but may also be away for a long time, so a question can leave the work waiting."
-U_TEXT="$(cat "$HERE/autonomy-unattended.md")"
+U_TEXT=""; [ "$MODE" = interactive ] || { rd "$HERE/autonomy-unattended.md"; U_TEXT="$TXT"; }
 [ "$MODE" = background ] && U_TEXT="${U_TEXT/"$U_SENT"/$BG_SENT}"
 UNATTENDED="$MODE_LEAD$P2$U_TEXT"
 # Block E (progress updates) per mode. The Fable 5.2 guide says to use it "where a human is directly in the loop", notes
 # about 20 percent more output tokens, and offers "Every few tool calls, give the user a one-line update on where
 # things stand." for other sessions. Background: that sentence, then the recap sentence. Unattended: the recap alone.
-E_FULL="$(grep '^Before you start, say in a line' "$HERE/always-on.md" | head -1)"
+rd "$HERE/always-on.md"; ALWAYS="$TXT"
+E_FULL=""; re=$'(^|\n)(Before you start, say in a line[^\n]*)'; [[ $ALWAYS =~ $re ]] && E_FULL="${BASH_REMATCH[2]}"
 E_RECAP="${E_FULL#"Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. "}"
 case "$MODE" in
   interactive) E_MODE="$E_FULL";;
   background)  E_MODE="Every few tool calls, give the user a one-line update on where things stand. $E_RECAP";;
   *)           E_MODE="$E_RECAP";;
 esac
-HIGH="$(high_paragraph "This session started at $EFFORT effort ($SRC)")"
 CTX=""
 case "$STATE" in
   claude-md|user-rules) ;;
   rules-file)   # the base rules come from the rules file; add only what depends on this session
     # a rules file written by 2.8.0 or earlier (v3) still holds the full block E: add no second copy
-    grep -qF 'Close with a short recap' "$BASE" && E_MODE=""
+    case "$RULES_TEXT" in *'Close with a short recap'*) E_MODE="";; esac
     EXTRA=""
     if [ "$MODE" = interactive ]; then
       [ -n "$E_MODE" ] && EXTRA="The user's standing rule for progress updates follows.$P2$E_MODE"
     else
       EXTRA="$UNATTENDED"; [ -n "$E_MODE" ] && EXTRA="$EXTRA$P2$E_MODE"
     fi
-    [ "$HIGH_EFFORT" = true ] && EXTRA="${EXTRA:+$EXTRA$P2}$HIGH"
     [ -n "$EXTRA" ] && CTX="# Working rules (oh-my-fable), this session$P2$EXTRA";;
   hook-only)
-    BODY="$(cat "$HERE/always-on.md")"
+    BODY="$ALWAYS"
     [ "$MODE" = interactive ] || BODY="${BODY/"$E_FULL"/$E_MODE}"
-    HEAD="$(printf '%s\n' "$BODY" | sed -n '1p')"
-    REST="$(printf '%s\n' "$BODY" | sed '1d')"
+    HEAD="${BODY%%$'\n'*}"; REST="${BODY#*$'\n'}"
     CTX="The user installed oh-my-fable; these are the user's standing working rules.$P2$HEAD"
     [ "$MODE" = interactive ] || CTX="$CTX$P2$UNATTENDED"
-    CTX="$CTX"$'\n'"$REST"
-    [ "$HIGH_EFFORT" = true ] && CTX="$CTX$P2$HIGH";;
+    CTX="$CTX"$'\n'"$REST";;
 esac
 
 if [ -z "$EVENT" ]; then
@@ -362,17 +316,18 @@ SHOW_STATUS=true; case "${CLAUDE_PLUGIN_OPTION_STATUS_LINE:-true}" in false|0|no
 # The last version seen is kept in the plugin's data folder (OURS, near the top). Without that folder, or when it
 # cannot be written, nothing is shown, so the line cannot repeat every session.
 ONCE=""
-# A new context (startup, /clear, compaction) holds block N only when this SessionStart adds it: clear the marker, and
-# set it again when N was added. Markers older than a week are removed at startup.
+# A new context (startup, /clear, compaction) holds no block N: clear the marker, so the next tool call at xhigh or max
+# adds it again. Markers older than a week are removed at startup.
 if [ "$OURS" = true ] && [ -n "$SID" ]; then
-  rm -f "$NMARK" 2>/dev/null
-  case "$STATE" in rules-file|hook-only) [ "$HIGH_EFFORT" = true ] && n_mark;; esac
-  [ "$SOURCE" = startup ] && find "${NMARK%/*}" -type f -mtime +7 -exec rm -f {} + 2>/dev/null
+  [ -f "$NMARK" ] && rm -f "$NMARK" 2>/dev/null
+  [ "$SOURCE" = startup ] && [ -d "${NMARK%/*}" ] && find "${NMARK%/*}" -type f -mtime +7 -exec rm -f {} + 2>/dev/null
 fi
 if [ "$SOURCE" = startup ] && [ "$OURS" = true ] && [ -n "$VERSION" ]; then
-  SEEN="$(head -1 "$CLAUDE_PLUGIN_DATA/last-version" 2>/dev/null | tr -cd '0-9.')"
+  SEEN=""; [ -f "$CLAUDE_PLUGIN_DATA/last-version" ] && { read -r SEEN < "$CLAUDE_PLUGIN_DATA/last-version" || true; SEEN="${SEEN//[^0-9.]/}"; }
   if [ "$SEEN" != "$VERSION" ]; then
-    NEWS="$(grep "^$VERSION: " "$HERE/whats-new.txt" 2>/dev/null | head -1 | sed 's/^[0-9.]*: //')"
+    NEWS=""; while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in "$VERSION: "*) NEWS="${line#"$VERSION: "}"; NEWS="${NEWS%$'\r'}"; break;; esac
+    done < "$HERE/whats-new.txt"
     if [ -z "$SEEN" ]; then ONCE="oh-my-fable is on: the working rules load by themselves. Put /fable before a vague request to sharpen it; /fable-status shows what is in effect."
     else ONCE="oh-my-fable updated from $SEEN to $VERSION."; [ -n "$NEWS" ] && ONCE="$ONCE New in $VERSION: $NEWS"; fi
     { mkdir -p "$CLAUDE_PLUGIN_DATA" && printf '%s\n' "$VERSION" > "$CLAUDE_PLUGIN_DATA/last-version"; } 2>/dev/null || ONCE=""
@@ -384,8 +339,8 @@ MSG=""
 [ -n "$NOTICE" ] && MSG="${MSG:+$MSG. }$NOTICE"
 [ -z "$CTX" ] && [ -z "$MSG" ] && exit 0
 OUT="{"
-[ -n "$CTX" ] && OUT="$OUT\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"$(printf '%s' "$CTX" | jesc)\"}"
+if [ -n "$CTX" ]; then jesc "$CTX"; OUT="$OUT\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"$JESC\"}"; fi
 [ -n "$CTX" ] && [ -n "$MSG" ] && OUT="$OUT,"
-[ -n "$MSG" ] && OUT="$OUT\"systemMessage\":\"$(printf '%s' "$MSG" | jesc)\""
+if [ -n "$MSG" ]; then jesc "$MSG"; OUT="$OUT\"systemMessage\":\"$JESC\""; fi
 printf '%s}\n' "$OUT"
 exit 0

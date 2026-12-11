@@ -138,9 +138,9 @@ stopped the model from launching reviewer subagents and cut session cost by abou
 quality; self-started review rounds by the main agent became less frequent but did not disappear. The Fable 5.2
 guide ("Set expectations for subagents") reports the same habit on Fable 5.2: at `xhigh` and `max` in an agentic
 coding product it used subagents to review its own work, which Fable 5.1 did not do on the same tasks. The plugin's
-hook adds it when the effort resolved at session start is `xhigh` or `max` (`hooks/effort-high.md`), and otherwise at the
-first tool call that runs at `xhigh` or `max` (a `PostToolUse` hook, once per context): that covers a model switch,
-`/effort` raised mid-session and headless runs whose level is unknown at session start.
+hook adds it at the first tool call that runs at `xhigh` or `max` (`hooks/effort-high.md`; a `PostToolUse` hook, once per
+context), from the live level Claude Code passes to that hook. It does not guess the level from the settings file: on
+2026-12-11 that guess named the wrong level three times (`--effort` on the command line, and a model switch).
 
 ```text
 When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.

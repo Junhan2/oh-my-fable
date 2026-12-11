@@ -7,8 +7,7 @@ allowed-tools:
 # fable-setup · choose delivery and mode, see where effort comes from; audit conflicts
 
 Blocks: `${CLAUDE_PLUGIN_ROOT}/hooks/always-on.md` (+ `autonomy-unattended.md`, three paragraphs, for background and
-unattended mode; and `effort-high.md`, block N, when the session runs at `xhigh` or `max`: at session start, or at the
-first tool call after the level rises).
+unattended mode; and `effort-high.md`, block N, at the first tool call that runs at `xhigh` or `max`).
 Guide reference: `${CLAUDE_PLUGIN_ROOT}/skills/fable/references/prompt-blocks.md`.
 
 Three layers: per request → `/fable`; always-on rules → hook by default, this skill can move them to a

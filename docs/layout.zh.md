@@ -16,7 +16,7 @@ oh-my-fable/
 │   ├── always-on.md           模块原文（英文）
 │   ├── rules-file.md          /fable-setup 复制到 ~/.claude/rules/oh-my-fable.md 的基础规则（不含模块 E，由钩子按模式追加）
 │   ├── rules-file-unattended.md 无插件的纯无头环境用静态规则（含三个无人值守段落）
-│   ├── effort-high.md         模块 N，仅在会话处于 xhigh 或 max effort 时追加（会话开始时，或在该档位第一次使用工具时）
+│   ├── effort-high.md         模块 N，仅在会话处于 xhigh 或 max effort 时追加（在该档位第一次使用工具时）
 │   ├── whats-new.txt          每个版本一行，更新后的第一个会话显示
 │   ├── subagent.md            注入子代理的精简版
 │   └── autonomy-unattended.md 仅无人值守和后台模式追加的三个段落

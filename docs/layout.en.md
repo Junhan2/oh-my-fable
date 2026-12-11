@@ -17,7 +17,7 @@ oh-my-fable/
 │   ├── rules-file.md          base rules /fable-setup copies to ~/.claude/rules/oh-my-fable.md (without block E, which the hook adds per mode)
 │   ├── rules-file-unattended.md static rules (with the three unattended paragraphs) for headless-only environments without the plugin
 │   ├── subagent.md            short version injected into subagents
-│   ├── effort-high.md         block N, added only when the session runs at xhigh or max effort (at session start, or at the first tool call at that level)
+│   ├── effort-high.md         block N, added only when the session runs at xhigh or max effort (at the first tool call at that level)
 │   ├── whats-new.txt          one line per version, shown on the first session after an update
 │   └── autonomy-unattended.md the three paragraphs added only in unattended and background mode
 ├── skills/

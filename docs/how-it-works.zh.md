@@ -71,7 +71,7 @@ Fable 5.2 更严格地按提示词的字面执行：审批规则和积累下来�
 
 模块 A 的第一段（"用户没有在看"）、模块 M（"不要只汇报进度就停下"）和模块 O（"普通障碍设法解决，刻意设置的阻拦不要碰"）只在无头、SDK 和后台会话中自动加入，终端和 IDE 中省略；`/fable-setup unattended` 可固定开启。在后台会话中，插件把"用户没有在看"这一句换成自己写的句子：用户可能会回来查看，也可能长时间不在，所以提问会让工作停下来等待。模块 E（进度汇报）也随模式调整：交互式用全文，后台用指南的另一句（"Every few tool calls, give the user a one-line update on where things stand."）加结尾总结，无人值守只用结尾总结。Fable 5.2 指南说这段文字应用在有人直接参与的地方，并记录输出 token 约增加 20%。
 
-模块 N 只在会话处于 `xhigh` 或 `max` effort 时加入：会话开始时、`/clear` 之后（这时拿不到模型信息，改从用户设置读取模型），以及中途切换模型或用 `/effort` 调高、或开始时无法得知档位时，在该档位第一次使用工具时（每段上下文一次）。
+模块 N 在会话以 `xhigh` 或 `max` effort 第一次使用工具时加入一次（每段上下文一次，`/clear` 或压缩之后会再次加入）。钩子在那一刻从 Claude Code 拿到实际档位，所以无论会话一开始就是高档位，还是中途通过 `/effort` 或切换模型调高，行为都一样；不再根据设置文件推测档位。
 
 在 `claude -p` 下钩子拿不到模型信息，只看 `CLAUDE_CODE_EFFORT_LEVEL`。钩子注入的每一部分都以一句陈述事实的引导语开头（例如 "This session was started headless (entrypoint sdk-cli); the user's standing rules for such sessions follow."），因为 Claude Code 的钩子文档要求钩子文本写成事实陈述，而不是系统命令。
 
@@ -92,7 +92,7 @@ Fable 5.2 更严格地按提示词的字面执行：审批规则和积累下来�
 ## 第 3 层 · 设置项
 
 - 模式 · `~/.claude/oh-my-fable.json` 内容为 `{"enabled": true, "mode": "interactive" | "unattended"}`。项目的 `.claude/oh-my-fable.json` 优先于全局文件。`/fable-setup` 会替你写入。默认的 `auto` 按会话判断：`claude -p` 或 SDK 为无人值守，后台会话（设置了 `CLAUDE_JOB_DIR`）为后台，其余为交互式。
-- effort · 输入 `/effort <级别>` 后回车，会按模型保存到 settings.json 的 `modelSettings.<模型>.effortLevel`。旧的全局 `effortLevel` 对 Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 不生效。环境变量 `CLAUDE_CODE_EFFORT_LEVEL` 优先于两者，要用按模型值请清除它。设置了 `maxEffortLevel`（全局或按模型）时，无论哪个值都会被压到这个上限，`/fable-status` 显示压低后的值。默认值为 Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5 `medium`，其他模型 `high`（Opus 4.7 为 `xhigh`）。不同模型同名级别的实际思考量不同，不要把一个模型的值照搬到另一个模型。
+- effort · 输入 `/effort <级别>` 后回车，会按模型保存到 settings.json 的 `modelSettings.<模型>.effortLevel`。旧的全局 `effortLevel` 对 Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 不生效。环境变量 `CLAUDE_CODE_EFFORT_LEVEL` 优先于两者，要用按模型值请清除它。设置了 `maxEffortLevel`（全局或按模型）时，无论哪个值都会被压到这个上限，`/fable-status` 显示会话的实际档位。默认值为 Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5 `medium`，其他模型 `high`（Opus 4.7 为 `xhigh`）。不同模型同名级别的实际思考量不同，不要把一个模型的值照搬到另一个模型。
 - 直接对接 API · 需开启 `thinking.display: "updates"`，否则进度备注不会到达界面。对话历史只追加（含 thinking 块），每轮提醒用 turn-scoped system message，压缩用服务端压缩或模块 K。
 - 子代理 · 启动工具立即返回，结果以后续消息送回。Claude Code 子代理会继承会话的 effort，但 Claude 可以只为那一次调用指定级别（Agent 工具，2.1.292 或更新）；想固定的话在 agent 文件的头部信息（frontmatter）写 `effort:`。钩子拿不到子代理的 effort，所以以 `xhigh` 或 `max` 启动的子代理不会收到模块 N。
 - 视觉 · 图表和表格配上裁剪放大工具即可获得大部分收益。

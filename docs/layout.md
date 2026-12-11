@@ -17,7 +17,7 @@ oh-my-fable/
 │   ├── always-on.md           블록 원문 (영어)
 │   ├── rules-file.md          /fable-setup이 ~/.claude/rules/oh-my-fable.md 로 복사하는 기본 규칙 (블록 E는 빼고, 훅이 모드별로 더함)
 │   ├── rules-file-unattended.md 플러그인 없는 헤드리스 전용 환경용 정적 규칙(무인 문단 셋 포함)
-│   ├── effort-high.md         블록 N, 세션이 xhigh·max effort일 때만 추가 (세션 시작 때, 또는 그 단계로 처음 도구를 쓸 때)
+│   ├── effort-high.md         블록 N, 세션이 xhigh·max effort일 때만 추가 (그 단계로 처음 도구를 쓸 때)
 │   ├── whats-new.txt          버전마다 한 줄, 업데이트 뒤 첫 세션에 보여 주는 문장
 │   └── autonomy-unattended.md 무인·백그라운드 모드에서만 추가되는 문단 셋
 ├── skills/

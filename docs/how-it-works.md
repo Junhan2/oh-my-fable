@@ -69,7 +69,7 @@ Fable 5.2는 프롬프트에 적힌 말을 더 그대로 따릅니다. 승인 �
 
 플러그인의 SessionStart 훅이 세션마다 아래 블록을 영어 원문 그대로 불러옵니다(파일 `hooks/always-on.md`). CLAUDE.md는 수정하지 않으며, 사용자 언어와 무관하게 영어입니다. 블록 A의 첫 문단("사용자가 지켜보고 있지 않다"), 블록 M("중간 보고로 멈추지 말라"), 블록 O("흔한 장애물은 뚫고, 일부러 막아 둔 것은 그대로 두라")는 헤드리스·SDK 세션과 백그라운드 세션에서만 자동으로 들어가고 터미널·IDE에서는 빠집니다. 백그라운드 세션에서는 "지켜보고 있지 않다" 문장을 플러그인이 쓴 문장("사용자가 들여다볼 수도 있지만 오래 자리를 비울 수도 있어, 질문하면 일이 멈춘 채 기다릴 수 있다")으로 바꿔 넣습니다. 블록 E(진행 보고)도 모드에 맞춥니다. 대화형은 전부, 백그라운드는 가이드의 다른 문장("도구 호출 몇 번마다 한 줄씩 상황을 알려라")과 마무리 요약, 무인은 마무리 요약만 넣습니다. Fable 5.2 가이드는 이 블록을 사람이 바로 보고 있는 곳에 쓰라고 하고, 출력 토큰이 약 20% 늘었다고 적었습니다.
 
-항상 넣으려면 `/fable-setup unattended`. 블록 N은 세션이 `xhigh`나 `max` effort일 때만 들어갑니다: 세션 시작 때, `/clear` 뒤(이때는 모델 정보가 오지 않아 사용자 설정의 모델로 판단), 그리고 도중에 모델을 바꾸거나 `/effort`로 올렸거나 시작 때 단계를 알 수 없었다면 그 단계에서 처음 도구를 쓸 때(한 문맥에 한 번).
+항상 넣으려면 `/fable-setup unattended`. 블록 N은 세션이 `xhigh`나 `max` effort로 도구를 처음 쓸 때 한 번 들어갑니다(한 문맥에 한 번, `/clear`나 압축 뒤에는 다시). 훅은 그 시점의 실제 단계를 Claude Code에서 받으므로, 시작할 때부터 높았든 도중에 `/effort`나 모델 변경으로 올랐든 똑같이 동작합니다. 설정 파일로 단계를 추정하지 않습니다.
 
 `claude -p`에서는 훅이 모델을 전달받지 못해 `CLAUDE_CODE_EFFORT_LEVEL`만 기준이 됩니다. 훅이 넣는 각 부분은 사실을 말하는 한 줄로 시작합니다(예: "This session was started headless (entrypoint sdk-cli); the user's standing rules for such sessions follow.").
 
@@ -92,7 +92,7 @@ Claude Code 훅 문서가 훅 텍스트를 시스템 명령이 아닌 사실 문
 ## 3층 · 설정값
 
 - 모드 · `~/.claude/oh-my-fable.json` 의 `{"enabled": true, "mode": "interactive" | "unattended"}`. 프로젝트의 `.claude/oh-my-fable.json` 이 있으면 그것이 우선. `/fable-setup` 이 대신 써 줍니다. 기본값 `auto`는 세션마다 `claude -p`·SDK면 무인, 백그라운드 세션(`CLAUDE_JOB_DIR`가 있음)이면 백그라운드, 그 밖은 대화형으로 판단합니다.
-- effort · `/effort <단계>` 후 Enter가 settings.json의 `modelSettings.<모델>.effortLevel`에 모델별로 저장합니다. 옛 전역 `effortLevel`은 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5에는 적용되지 않습니다. 환경 변수 `CLAUDE_CODE_EFFORT_LEVEL`이 있으면 그것이 이기니 모델별 값을 쓰려면 환경 변수를 비울 것. `maxEffortLevel`(전역 또는 모델별)이 있으면 어느 값이든 그 상한으로 깎이고, `/fable-status`가 깎인 값을 보여 줍니다. 기본값은 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5 `medium`, 그 밖의 모델 `high`(Opus 4.7은 `xhigh`). 모델마다 단계의 실제 사고량이 달라 다른 모델의 값을 그대로 옮기지 말 것.
+- effort · `/effort <단계>` 후 Enter가 settings.json의 `modelSettings.<모델>.effortLevel`에 모델별로 저장합니다. 옛 전역 `effortLevel`은 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5에는 적용되지 않습니다. 환경 변수 `CLAUDE_CODE_EFFORT_LEVEL`이 있으면 그것이 이기니 모델별 값을 쓰려면 환경 변수를 비울 것. `maxEffortLevel`(전역 또는 모델별)이 있으면 어느 값이든 그 상한으로 깎이고, `/fable-status`는 그 세션의 실제 단계를 보여 줍니다. 기본값은 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5 `medium`, 그 밖의 모델 `high`(Opus 4.7은 `xhigh`). 모델마다 단계의 실제 사고량이 달라 다른 모델의 값을 그대로 옮기지 말 것.
 - API 직접 연동 · `thinking.display: "updates"`를 켜야 진행 메모가 화면에 옴. 대화 이력은 덧붙이기만(thinking 블록 포함), 턴마다 넣는 알림은 turn-scoped system message로. 압축은 서버 압축 또는 블록 K.
 - 서브에이전트 · 시작 도구는 즉시 반환, 결과는 나중 메시지로. Claude Code 서브에이전트는 세션의 effort를 물려받습니다. 다만 Claude가 그 호출에만 단계를 정해 넘길 수 있고(Agent 도구, 2.1.292 이상), 고정하려면 에이전트 파일 머리말(frontmatter)에 `effort:`. 훅은 서브에이전트의 effort를 전달받지 못하므로 `xhigh`·`max`로 띄운 서브에이전트에는 블록 N이 붙지 않습니다.
 - 비전 · 차트·표는 crop-and-zoom 도구를 붙이면 대부분의 이득.

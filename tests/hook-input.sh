@@ -136,12 +136,17 @@ out="$(printf '%s' '{"hook_event_name":"PostToolUse","session_id":"s4"}' | env -
   bash "$ROOT/hooks/session-start.sh" --post-tool-use)"
 expect "without the plugin's own data folder nothing is added (it could not stop repeats)" "$out" empty
 out="$(run '{"hook_event_name":"SessionStart","source":"startup","session_id":"s5"}' CLAUDE_CODE_EFFORT_LEVEL=max)"
-expect "SessionStart at max adds block N, said as the starting level" "$out" has "This session started at max effort"
+expect "SessionStart adds no block N: the level is only known at a tool call" "$out" lacks "standing rule for that level"
+expect "the status line names no effort level" "$out" lacks "· effort"
 out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s5"}' CLAUDE_EFFORT=max)"
-expect "after SessionStart added N, PostToolUse adds no second copy" "$out" empty
-run '{"hook_event_name":"SessionStart","source":"compact","session_id":"s5"}' CLAUDE_CODE_EFFORT_LEVEL=medium >/dev/null
+expect "the first tool call at max adds block N" "$out" has "$N_NOW max"
+run '{"hook_event_name":"SessionStart","source":"compact","session_id":"s5"}' >/dev/null
 out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s5"}' CLAUDE_EFFORT=max)"
-expect "after a compaction without N, PostToolUse adds it again" "$out" has "$N_NOW max"
+expect "after a compaction the next tool call adds it again" "$out" has "$N_NOW max"
+out="$(runp '{"hook_event_name":"PostToolUse"}' CLAUDE_EFFORT=max CLAUDE_CODE_SESSION_ID=s7)"
+expect "the session id is taken from CLAUDE_CODE_SESSION_ID" "$out" has "$N_NOW max"
+out="$(runp '{"hook_event_name":"PostToolUse"}' CLAUDE_EFFORT=max CLAUDE_CODE_SESSION_ID=s7)"
+expect "and the second call with that id adds nothing" "$out" empty
 # parallel tool calls run PostToolUse hooks at the same time: only one of them may add N
 setup hook-only
 for i in 1 2 3 4 5 6 7 8; do
@@ -153,6 +158,41 @@ setup hook-only
 printf '# my own rules\n' > "$TMP/cfg/rules/oh-my-fable.md"
 out="$(runp "$TOOL" CLAUDE_EFFORT=max)"
 expect "a user-managed rules file: PostToolUse stays silent" "$out" empty
+
+# ---- the JSON the hook prints: no raw control character, valid, and the same text as the plain output
+ctrl() { printf '%s' "$1" | tr -d '\n' | LC_ALL=C grep -c '[[:cntrl:]]'; }
+CLEAR='{"hook_event_name":"SessionStart","source":"clear","session_id":"j1"}'
+setup hook-only
+json="$(run "$CLEAR" CLAUDE_CODE_ENTRYPOINT=sdk-cli)"
+sub="$(run '{"hook_event_name":"SubagentStart","agent_id":"a1","agent_type":"general-purpose"}')"
+tool="$(runp '{"hook_event_name":"PostToolUse","session_id":"j1"}' CLAUDE_EFFORT=max)"
+expect "SessionStart output holds no raw control character" "$(ctrl "$json")" is 0
+expect "SubagentStart output holds no raw control character" "$(ctrl "$sub")" is 0
+expect "PostToolUse output holds no raw control character" "$(ctrl "$tool")" is 0
+if command -v jq >/dev/null 2>&1; then
+  plain="$(env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" CLAUDE_PROJECT_DIR="$TMP/proj" CLAUDE_CODE_ENTRYPOINT=sdk-cli \
+    bash "$ROOT/hooks/session-start.sh" </dev/null | sed '/^(oh-my-fable /,$d')"
+  expect "the JSON decodes to the plain text, character for character" \
+    "$(printf '%s' "$json" | jq -r '.hookSpecificOutput.additionalContext' | tr -d '\r')" is "$plain"
+  expect "SubagentStart and PostToolUse outputs are valid JSON" \
+    "$(printf '%s\n%s\n' "$sub" "$tool" | jq -r '.hookSpecificOutput.hookEventName' | tr -d '\r' | tr '\n' ' ')" is "SubagentStart PostToolUse "
+else
+  echo "skip  JSON checks that need jq"
+fi
+# a CRLF checkout of the text files (Git for Windows' default) must give the same output
+mkdir -p "$TMP/crlf/hooks" "$TMP/crlf/.claude-plugin"
+cp "$ROOT/.claude-plugin/plugin.json" "$TMP/crlf/.claude-plugin/"; cp "$ROOT/hooks/session-start.sh" "$TMP/crlf/hooks/"
+for f in "$ROOT"/hooks/*.md "$ROOT"/hooks/whats-new.txt; do awk '{ sub(/\r$/, ""); printf "%s\r\n", $0 }' "$f" > "$TMP/crlf/hooks/${f##*/}"; done
+crlf() {   # like run and runp, with the hook and its text files from the CRLF copy
+  local input="$1"; shift
+  printf '%s' "$input" | env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" CLAUDE_PROJECT_DIR="$TMP/proj" \
+    CLAUDE_PLUGIN_DATA="$TMP/data-oh-my-fable" "$@"
+}
+expect "CRLF text files: the same SessionStart output" "$(crlf "$CLEAR" CLAUDE_CODE_ENTRYPOINT=sdk-cli bash "$TMP/crlf/hooks/session-start.sh")" is "$json"
+expect "CRLF text files: the same SubagentStart output" \
+  "$(crlf '{"hook_event_name":"SubagentStart","agent_id":"a1","agent_type":"general-purpose"}' bash "$TMP/crlf/hooks/session-start.sh")" is "$sub"
+expect "CRLF text files: the same PostToolUse output" \
+  "$(crlf '{"hook_event_name":"PostToolUse","session_id":"j2"}' CLAUDE_EFFORT=max bash "$TMP/crlf/hooks/session-start.sh" --post-tool-use)" is "$tool"
 
 printf '%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
