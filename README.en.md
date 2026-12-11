@@ -78,7 +78,7 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 ## What happens automatically
 
 - **Always-on rules** · At every session start the official guides' rules are injected verbatim in English: autonomy, scope limits, deliver what was asked, targeted edits, progress updates, formatting, batched tool calls.
-- **Unattended sessions** · Under `claude -p`, the Agent SDK or an agent harness the session is detected as unattended and gets the unattended paragraphs, only then. Mixing both needs no switching.
+- **Unattended and background sessions** · Under `claude -p`, the Agent SDK or an agent harness the session is detected as unattended and gets the unattended paragraphs, only then. A background session (`claude --bg`, agent view) gets a version that allows for the user checking in. Mixing them needs no switching.
 - **Subagents** · Subagents started with the Agent tool get a short version of the rules.
 - **Request card** · The request `/fable` shows is drawn as a card in the transcript (the terminal on Claude Code 2.1.287 or newer, and the desktop app).
 - **No files created** · CLAUDE.md and rules files stay untouched. With the default delivery, uninstalling leaves nothing behind.

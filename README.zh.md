@@ -56,7 +56,7 @@ claude plugin install oh-my-fable@oh-my-fable
 - **环境要求** · Claude Code 2.1.258 及以上。Windows 需要 Git for Windows（Git Bash）。
 - **更新** · `claude plugin update oh-my-fable@oh-my-fable`，然后开新会话。改动内容见 [CHANGELOG.md](CHANGELOG.md)。
 - **卸载** · 先运行 `/fable-setup remove`，再运行 `claude plugin uninstall oh-my-fable@oh-my-fable`。
-- **其他环境** · 终端、桌面应用、IDE、`claude -p` 和 Agent SDK 只需安装。CI、Cowork、云端会话请看[按环境](docs/setup.zh.md#按环境)。
+- **其他环境** · 终端、桌面应用、IDE、后台会话、`claude -p` 和 Agent SDK 只需安装。CI、Cowork、云端会话请看[按环境](docs/setup.zh.md#按环境)。
 
 ## 用法
 

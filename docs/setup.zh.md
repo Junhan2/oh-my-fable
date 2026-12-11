@@ -9,7 +9,8 @@
 | 环境 | 要做的事 |
 |---|---|
 | 终端 · 桌面应用 · IDE 扩展 | 只需安装。识别为交互式 |
-| `claude -p` · Agent SDK · 代理框架（Buzz 等） | 只需安装。识别为无人值守并追加三个无人值守段落（"用户不在旁边"、"不要只汇报进度就停下"、"遇到普通障碍要设法解决"）。例外：`claude -p --bare` 会跳过钩子、插件和 CLAUDE.md，按无头模式文档它将在今后的版本中成为 `-p` 的默认值；这时请用 `--append-system-prompt-file hooks/rules-file-unattended.md` 直接传入规则（含基础规则和三个无人值守段落） |
+| 后台会话（`claude --bg`、agent view） | 只需安装。识别为后台：追加三个无人值守段落，但把"用户不在旁边"一句换成"用户可能会回来查看，也可能长时间不在"；进度汇报改为每隔几次工具调用一行，加结尾总结 |
+| `claude -p` · Agent SDK · 代理框架（Buzz 等） | 只需安装。识别为无人值守并追加三个无人值守段落（"用户不在旁边"、"不要只汇报进度就停下"、"遇到普通障碍要设法解决"），进度汇报只保留结尾总结。例外：`claude -p --bare` 会跳过钩子、插件和 CLAUDE.md，按无头模式文档它将在今后的版本中成为 `-p` 的默认值；这时请用 `--append-system-prompt-file hooks/rules-file-unattended.md` 直接传入规则（含基础规则和三个无人值守段落） |
 | 无法安装插件的纯无头环境（独立 `CLAUDE_CONFIG_DIR`、CI） | 把 `hooks/rules-file-unattended.md` 复制到该环境的 `rules/oh-my-fable.md`（[常见问题](faq.zh.md)） |
 | Cowork | 不使用终端安装的插件。请在 claude.ai 账户设置中启用 |
 | 云端会话（claude.ai/code）· 定时任务（routine） | 在本机启用的插件在那里不会运行（[常见问题](faq.zh.md)）。把 `hooks/rules-file-unattended.md` 作为 `.claude/rules/oh-my-fable.md` 提交到仓库 |
@@ -25,9 +26,9 @@
 
 | | 规则文件 + 钩子（推荐） | 仅钩子（未设置时的默认） | CLAUDE.md 段落 |
 |---|---|---|---|
-| 在哪里 | 基础规则在 `~/.claude/rules/oh-my-fable.md`（自动加载），无人值守段落和模块 N 由钩子每次会话追加 | 插件内部（`hooks/always-on.md`） | 你的 CLAUDE.md 中的 `<!-- oh-my-fable:start v3 -->` 段落 |
+| 在哪里 | 基础规则在 `~/.claude/rules/oh-my-fable.md`（自动加载），按模式的模块 E（进度汇报）、无人值守段落和模块 N 由钩子每次会话追加 | 插件内部（`hooks/always-on.md`） | 你的 CLAUDE.md 中的 `<!-- oh-my-fable:start v4 -->` 段落 |
 | 文件改动 | 一个规则文件，不碰 CLAUDE.md | 无 | 编辑 CLAUDE.md，需批准（auto 模式不可） |
-| 交互式/无人值守自动检测 | 是 | 是 | 否（固定） |
+| 交互式/后台/无人值守自动检测 | 是 | 是 | 否（固定） |
 | 对子代理生效 | 是（普通子代理读文件，Explore、Plan、web-fetch 收钩子的精简版） | 是（SubagentStart 钩子向所有子代理发送精简版） | 是（Explore、Plan、web-fetch 收钩子的精简版） |
 | 对代理团队生效 | 是（按文档，团队成员会加载规则文件） | 同一窗口内的成员（in-process）是（按钩子文档，成员每处理一条消息都会运行 SubagentStart）；分窗格的成员未验证 | 是 |
 | 插件更新后 | 规则文件过旧时会话开始会提示，`/fable-setup refresh` 更新 | 始终最新 | 段落过旧时会话开始会提示，`/fable-setup claude-md` 替换 |

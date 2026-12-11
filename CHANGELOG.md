@@ -4,6 +4,32 @@ What changed in each version, newest first. The first session after an update al
 
 To update: `claude plugin update oh-my-fable@oh-my-fable`, then start a new session.
 
+## 2.9.0
+
+Brings the plugin in line with Anthropic's prompting guides as of 2026-12-11 and with how Claude Code runs background sessions.
+
+**Added**
+- Background mode. A session Claude Code runs in the background (`CLAUDE_JOB_DIR` is set) was treated as interactive. It now gets the three unattended paragraphs, with the "not watching" sentence replaced by one the plugin wrote: the user may check in, but may also be away for a long time, so a question can leave the work waiting. `/fable-status` shows why a mode was chosen.
+- Block N when effort rises mid-session. A `PostToolUse` hook adds block N once per context at the first tool call that runs at `xhigh` or `max`, so `/effort max` during a session and headless runs whose level is unknown at start get it too. Below `xhigh` the hook exits at once (about 15 ms per tool call, measured on macOS).
+- A weekly check of the quoted guide text. `tests/guide-drift.sh` compares every sentence the plugin injects or quotes with the live guides, and their headings with the last stored list; a GitHub Actions workflow runs it every Monday and opens or updates an issue when something changed.
+- `tests/hook-input.sh`: the hook run on fake inputs (modes, subagents, block N).
+
+**Changed**
+- Block E (progress updates) follows the mode, as the Fable 5.2 guide advises (use the text "where a human is directly in the loop"; it added about 20 percent output tokens): all of it in interactive sessions, the guide's "Every few tool calls, give the user a one-line update on where things stand." plus the closing recap in background sessions, the recap alone in unattended ones.
+- The rules file no longer holds block E (marker `v4`); the hook adds the version for the session's mode. Agent teammates and regular subagents read the rules file but get no hook text, so they no longer get block E.
+- `/fable-audit` and `/fable-setup` take effort from the hook's `--status` output instead of opening Claude Code's settings files, which can hold secrets (Anthropic's prompt-audit guide says not to read them). `/fable-audit` reports note N12 (per-step hook text) as not checked and points to `/hooks`.
+- Block N's lead-in at session start now says the level the session started at.
+
+**Fixed**
+- Quoted guide text that had drifted from the live guides: block Q now has the Fable 5.2 guide's current sentence and figures, block N says "subagents", block M has its comma back, the Sonnet 5.5 and Haiku 5.5 search lines match, and the approval and audit notes follow the current wording. The "Are there any bugs?" tip is documented for Fable 5.1 only, so `/fable` adds it only there and `/fable-audit` section 12 is ⚪ on other models.
+- The `web-fetch` subagent skips CLAUDE.md and rules files like Explore and Plan; it now gets the short rules under every delivery.
+- A subagent that compacted got the main session's rules from the SessionStart hook (Claude Code 2.1.323 started sending `agent_id` there). It now gets the same as at its start.
+
+**If you use a copy of the rules**
+- Rules file written by `/fable-setup` (`rules/oh-my-fable.md`): run `/fable-setup refresh` to get `v4`. The hook reminds you at session start. Until then nothing is doubled: the hook adds no second block E to a `v3` file.
+- CLAUDE.md section: run `/fable-setup claude-md` to replace it (marker `v4`, or `v4 u3` with the unattended paragraphs). The hook reminds you at session start.
+- A copy of `hooks/rules-file-unattended.md` in a repository, CI, or a headless-only config folder: copy the file again. Its first line now carries `v4 u3` (block E cut to the recap, block M's comma).
+
 ## 2.8.0
 
 Brings the plugin up to Anthropic's Fable 5.2 documents.

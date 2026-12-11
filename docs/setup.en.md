@@ -9,7 +9,8 @@ The defaults work. This page is for a special environment or for changing a defa
 | Environment | What to do |
 |---|---|
 | Terminal · desktop app · IDE extension | install only. Detected as interactive |
-| `claude -p` · Agent SDK · agent harnesses (Buzz etc.) | install only. Detected as unattended, adding the three unattended paragraphs ("not watching", "don't stop on a progress report", "work through ordinary obstacles"). Exception: `claude -p --bare` skips hooks, plugins and CLAUDE.md, and the headless doc says it will become the default for `-p` in a future release; pass the rules with `--append-system-prompt-file hooks/rules-file-unattended.md` (base rules plus the three unattended paragraphs) |
+| Background sessions (`claude --bg`, agent view) | install only. Detected as background: the three unattended paragraphs, with the "not watching" sentence replaced by "may check in, but may also be away for a long time"; progress updates become a one-line update every few tool calls plus the closing recap |
+| `claude -p` · Agent SDK · agent harnesses (Buzz etc.) | install only. Detected as unattended, adding the three unattended paragraphs ("not watching", "don't stop on a progress report", "work through ordinary obstacles"), with progress updates cut to the closing recap. Exception: `claude -p --bare` skips hooks, plugins and CLAUDE.md, and the headless doc says it will become the default for `-p` in a future release; pass the rules with `--append-system-prompt-file hooks/rules-file-unattended.md` (base rules plus the three unattended paragraphs) |
 | Headless-only environments where the plugin cannot be installed (separate `CLAUDE_CONFIG_DIR`, CI) | copy `hooks/rules-file-unattended.md` to that environment's `rules/oh-my-fable.md` ([FAQ](faq.en.md)) |
 | Cowork | the terminal install is not used there. Enable the plugin in your claude.ai account settings |
 | Cloud sessions (claude.ai/code) · routines | plugins enabled on your machine do not run there ([FAQ](faq.en.md)). Commit `hooks/rules-file-unattended.md` to the repository as `.claude/rules/oh-my-fable.md` |
@@ -25,9 +26,9 @@ The defaults work. This page is for a special environment or for changing a defa
 
 | | Rules file + hook (recommended) | Hook only (zero-setup default) | CLAUDE.md section |
 |---|---|---|---|
-| Where | base rules in `~/.claude/rules/oh-my-fable.md` (auto-loaded), the unattended paragraphs and block N added by the hook per session | inside the plugin (`hooks/always-on.md`) | `<!-- oh-my-fable:start v3 -->` section in your CLAUDE.md |
+| Where | base rules in `~/.claude/rules/oh-my-fable.md` (auto-loaded), block E (progress updates) for the mode, the unattended paragraphs and block N added by the hook per session | inside the plugin (`hooks/always-on.md`) | `<!-- oh-my-fable:start v4 -->` section in your CLAUDE.md |
 | File edits | one rules file, CLAUDE.md untouched | none | edits CLAUDE.md, needs approval (not in auto mode) |
-| Interactive/unattended auto-detect | yes | yes | no (static) |
+| Interactive/background/unattended auto-detect | yes | yes | no (static) |
 | Reaches subagents | yes (regular subagents via the file, Explore, Plan and web-fetch via the hook's short version) | yes (the SubagentStart hook sends the short version to every subagent) | yes (Explore, Plan and web-fetch via the hook) |
 | Reaches agent teams | yes (per the docs, teammates load rules files) | in-process teammates yes (per the hooks doc, SubagentStart runs for each of their messages); split-pane teammates unverified | yes |
 | After a plugin update | a stale rules file is flagged at session start; `/fable-setup refresh` updates it | always current | a stale section is flagged at session start; `/fable-setup claude-md` replaces it |

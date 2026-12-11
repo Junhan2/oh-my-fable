@@ -9,7 +9,8 @@
 | 환경 | 할 일 |
 |---|---|
 | 터미널 · 데스크톱 앱 · IDE 확장 | 설치만. 대화형으로 자동 감지 |
-| `claude -p` · Agent SDK · 에이전트 하네스(Buzz 등) | 설치만. 무인으로 자동 감지해 무인 문단 세 개("지켜보고 있지 않다", "중간 보고로 멈추지 말라", "흔한 장애물은 뚫고 가라") 추가. 단 `claude -p --bare`는 훅·플러그인·CLAUDE.md를 전부 건너뛰고, 헤드리스 문서에 따르면 앞으로 `-p`의 기본값이 됩니다. 이때는 `--append-system-prompt-file hooks/rules-file-unattended.md`로 규칙을 직접 넘기세요(기본 규칙과 무인 문단 셋 포함) |
+| 백그라운드 세션 (`claude --bg`, 에이전트 뷰) | 설치만. 백그라운드로 자동 감지해 무인 문단 세 개를 더하되, "지켜보고 있지 않다" 문장은 "들여다볼 수도 있지만 오래 자리를 비울 수도 있다"로 바꿔 넣음. 진행 보고는 "도구 호출 몇 번마다 한 줄"과 마무리 요약 |
+| `claude -p` · Agent SDK · 에이전트 하네스(Buzz 등) | 설치만. 무인으로 자동 감지해 무인 문단 세 개("지켜보고 있지 않다", "중간 보고로 멈추지 말라", "흔한 장애물은 뚫고 가라") 추가, 진행 보고는 마무리 요약만. 단 `claude -p --bare`는 훅·플러그인·CLAUDE.md를 전부 건너뛰고, 헤드리스 문서에 따르면 앞으로 `-p`의 기본값이 됩니다. 이때는 `--append-system-prompt-file hooks/rules-file-unattended.md`로 규칙을 직접 넘기세요(기본 규칙과 무인 문단 셋 포함) |
 | 플러그인을 못 까는 헤드리스 전용 환경 (별도 `CLAUDE_CONFIG_DIR`, CI) | `hooks/rules-file-unattended.md`를 그 환경의 `rules/oh-my-fable.md`로 복사 ([FAQ](faq.md)) |
 | Cowork | 터미널 설치본은 쓰이지 않습니다. claude.ai 계정 설정에서 플러그인을 켜세요 |
 | 클라우드 세션(claude.ai/code) · 예약 실행(routine) | 내 컴퓨터에서 켠 플러그인은 그곳에서 돌지 않습니다([FAQ](faq.md)). `hooks/rules-file-unattended.md`를 저장소의 `.claude/rules/oh-my-fable.md`로 커밋하세요 |
@@ -25,9 +26,9 @@
 
 | | 규칙 파일 + 훅 (권장) | 훅만 (설정이 없을 때의 기본) | CLAUDE.md 구간 |
 |---|---|---|---|
-| 어디에 | 기본 규칙은 `~/.claude/rules/oh-my-fable.md`(자동 로드), 무인 문단과 블록 N은 훅이 세션마다 | 플러그인 안 (`hooks/always-on.md`) | 내 CLAUDE.md 안 `<!-- oh-my-fable:start v3 -->` 구간 |
+| 어디에 | 기본 규칙은 `~/.claude/rules/oh-my-fable.md`(자동 로드), 모드별 블록 E(진행 보고)와 무인 문단, 블록 N은 훅이 세션마다 | 플러그인 안 (`hooks/always-on.md`) | 내 CLAUDE.md 안 `<!-- oh-my-fable:start v4 -->` 구간 |
 | 파일 수정 | 규칙 파일 1개, CLAUDE.md 무관 | 없음 | CLAUDE.md 편집, 승인 필요(auto 모드 불가) |
-| 대화형/무인 자동 감지 | 예 | 예 | 아니요(고정) |
+| 대화형/백그라운드/무인 자동 감지 | 예 | 예 | 아니요(고정) |
 | 서브에이전트에도 적용 | 예 (일반 서브에이전트는 파일, Explore·Plan·web-fetch는 훅의 짧은 판) | 예 (SubagentStart 훅이 짧은 판을 모든 서브에이전트에) | 예 (Explore·Plan·web-fetch는 훅의 짧은 판) |
 | 에이전트 팀에도 적용 | 예 (문서상 팀원은 규칙 파일을 로드) | 같은 창 안 팀원(in-process)은 예(훅 문서상 팀원의 메시지마다 SubagentStart가 실행), 창이 나뉜 팀원은 미검증 | 예 |
 | 플러그인 갱신 시 | 규칙 파일이 오래되면 세션 시작 때 알려 줌, `/fable-setup refresh` 로 갱신 | 항상 최신 | 구간이 오래되면 세션 시작 때 알려 줌, `/fable-setup claude-md` 로 교체 |
