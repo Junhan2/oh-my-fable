@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# oh-my-fable hook. Three events, one script:
+# oh-my-fable hook. Four events, one script:
 #   SessionStart    · the always-on working rules for the main session (plus a one-line status for the user)
 #   SubagentStart   · a short version of the rules for subagents spawned with the Agent tool (forks skipped), also
 #                     sent at the SessionStart a subagent runs after it compacts
 #   PostModelSwitch · block N when a mid-session model switch moves the session to xhigh or max effort
+#   PostToolUse     · (--post-tool-use) block N once per context when the live effort is xhigh or max and nothing
+#                     added it yet: /effort raised mid-session, or the level was unknown at session start
 #   --status      · print what is in effect (used by /fable-status); writes nothing
 # For the user (never Claude's context), on a new session: the status line (plugin option status_line, on by default),
 # one welcome line on the first session after install, one line saying what changed on the first session after an
@@ -58,6 +60,14 @@ CFG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"   # Claude Code moves settings, rules 
 GLOBAL="$CFG/oh-my-fable.json"
 LOCAL="$PROJ/.claude/oh-my-fable.json"
 STATUS=false; [ "${1:-}" = "--status" ] && STATUS=true
+# PostToolUse runs on every tool call, so it leaves at once unless the live level is xhigh or max. Claude Code sets
+# CLAUDE_EFFORT for this event, and the input's effort.level too (hooks doc, common input fields; both seen 2026-12-11
+# on 2.1.345). When the variable is empty the input decides, below.
+POST_TOOL=false
+if [ "${1:-}" = "--post-tool-use" ]; then
+  POST_TOOL=true
+  case "${CLAUDE_EFFORT:-}" in xhigh|max|"") ;; *) cat >/dev/null 2>&1; exit 0;; esac
+fi
 
 # hook input (JSON on stdin); empty when run by hand or with --status
 IN=""
@@ -66,6 +76,20 @@ jget() { printf '%s' "$IN" | tr -d '[:space:]' | grep -o "\"$1\":\"[^\"]*\"" | h
 EVENT="$(jget hook_event_name)"; SOURCE="$(jget source)"; AGENT="$(jget agent_type)"
 # a fork inherits the whole conversation, these rules included (sub-agents doc): nothing to add, so stop before any work
 [ "$EVENT" = SubagentStart ] && [ "$AGENT" = fork ] && exit 0
+# The plugin's data folder (CLAUDE_PLUGIN_DATA, kept across updates) is used only when its name carries the plugin's
+# id; a path without it was inherited from another plugin's process and is not ours to write to. NMARK records that
+# block N is in this session's context, so PostToolUse adds it once.
+case "${CLAUDE_PLUGIN_DATA:-}" in *oh-my-fable*) OURS=true;; *) OURS=false;; esac
+SID="$(jget session_id | tr -cd 'A-Za-z0-9-')"
+NMARK="${CLAUDE_PLUGIN_DATA:-}/effort-n/$SID"
+if [ "$POST_TOOL" = true ]; then
+  LIVE="${CLAUDE_EFFORT:-}"
+  [ -n "$LIVE" ] || LIVE="$(printf '%s' "$IN" | tr -d '[:space:]' | grep -o '"effort":{[^}]*}' | grep -o '"level":"[a-z]*"' | head -1 | sed 's/.*:"//; s/"//')"
+  case "$LIVE" in xhigh|max) ;; *) exit 0;; esac
+  # Inside a subagent (agent_id set) the level is the subagent's own, and N is for the main session. Without the data
+  # folder the hook cannot remember adding N, so it adds nothing rather than repeat N on every call.
+  { [ "$OURS" = true ] && [ -n "$SID" ] && [ ! -f "$NMARK" ] && [ -z "$(jget agent_id)" ]; } || exit 0
+fi
 # SessionStart inside a subagent that compacted carries agent_id and agent_type (changelog 2.1.323). agent_id alone can
 # also mark an in-process teammate, and agent_type alone a main session started with --agent (hooks doc, common input
 # fields), so it takes both.
@@ -162,7 +186,7 @@ level_rank() { case "$1" in low) echo 1;; medium) echo 2;; high) echo 3;; xhigh)
 key_val() { grep -o "\"$1\":\"[^\"]*\"" | head -1 | sed 's/^[^:]*://; s/"//g'; }   # first "key":"value" on stdin
 top_val() { sed "s/\"[^\"]*\":{[^{}]*\"$1\":\"[^\"]*\"[^{}]*}//g" | key_val "$1"; }   # the same, outside per-model objects
 EFFORT=""; SRC=""; HIGH_EFFORT=false; MODEL_NOTE=""
-SJ=""; [ "$SUBAGENT" = false ] && [ -f "$CFG/settings.json" ] && SJ="$(tr -d '[:space:]' < "$CFG/settings.json")"
+SJ=""; [ "$SUBAGENT" = false ] && [ "$POST_TOOL" = false ] && [ -f "$CFG/settings.json" ] && SJ="$(tr -d '[:space:]' < "$CFG/settings.json")"
 # resolve_effort: sets EFFORT, SRC and HIGH_EFFORT for $MODEL (may be empty); MODEL_NOTE follows a source read for it
 resolve_effort() {
   EFFORT=""; SRC=""; HIGH_EFFORT=false
@@ -186,8 +210,9 @@ resolve_effort() {
   case "$EFFORT" in xhigh|max) HIGH_EFFORT=true;; esac
 }
 P2=$'\n\n'
-# block N with its one-line lead-in, for the effort resolved last
-high_paragraph() { printf '%s' "This session runs at $EFFORT effort ($SRC); the user's standing rule for that level follows.$P2$(cat "$HERE/effort-high.md")"; }
+# block N with a one-line lead-in: $1 states the level and where it comes from
+high_paragraph() { printf '%s' "$1; the user's standing rule for that level follows.$P2$(cat "$HERE/effort-high.md")"; }
+n_mark() { { mkdir -p "${NMARK%/*}" && : > "$NMARK"; } 2>/dev/null; }   # needs OURS and SID; fails when it cannot write
 if [ "$STATUS" = true ] || [ -z "$EVENT" ] || [ "$EVENT" = SessionStart ]; then
   MODEL="$(canon "$(jget model)")"
   if [ -z "$MODEL" ] && [ "$EVENT" = SessionStart ] && [ "$SOURCE" != startup ]; then
@@ -265,7 +290,18 @@ if [ "$EVENT" = PostModelSwitch ]; then
   [ "$SOURCE" = resume ] && exit 0
   MODEL="$(canon "$(jget to_model)")"; resolve_effort
   [ "$HIGH_EFFORT" = true ] || exit 0
-  printf '{"hookSpecificOutput":{"hookEventName":"PostModelSwitch","additionalContext":"%s"}}\n' "$(high_paragraph | jesc)"
+  [ "$OURS" = true ] && [ -n "$SID" ] && n_mark
+  printf '{"hookSpecificOutput":{"hookEventName":"PostModelSwitch","additionalContext":"%s"}}\n' "$(high_paragraph "This session runs at $EFFORT effort ($SRC)" | jesc)"
+  exit 0
+fi
+
+# ---------- PostToolUse (--post-tool-use) ----------
+# Reached only at xhigh or max, outside subagents, while this context holds no N (checks at the top). Same states as
+# PostModelSwitch. The marker is written first: when it cannot be written, nothing is added.
+if [ "$POST_TOOL" = true ]; then
+  case "$STATE" in rules-file|hook-only) ;; *) exit 0;; esac
+  n_mark || exit 0
+  printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "$(high_paragraph "Effort for this session is now $LIVE" | jesc)"
   exit 0
 fi
 
@@ -293,7 +329,7 @@ case "$MODE" in
   background)  E_MODE="Every few tool calls, give the user a one-line update on where things stand. $E_RECAP";;
   *)           E_MODE="$E_RECAP";;
 esac
-HIGH="$(high_paragraph)"
+HIGH="$(high_paragraph "This session started at $EFFORT effort ($SRC)")"
 CTX=""
 case "$STATE" in
   claude-md|user-rules) ;;
@@ -332,10 +368,16 @@ fi
 # reference says hook processes get each option as CLAUDE_PLUGIN_OPTION_<KEY>).
 SHOW_STATUS=true; case "${CLAUDE_PLUGIN_OPTION_STATUS_LINE:-true}" in false|0|no|off) SHOW_STATUS=false;; esac
 # One line, once: a welcome on the first session after install, what changed on the first session after an update.
-# The last version seen is kept in the plugin's data folder (CLAUDE_PLUGIN_DATA, kept across updates). Without that
-# folder, or when it cannot be written, nothing is shown, so the line cannot repeat every session. The folder's name
-# carries the plugin's id; a path without it was inherited from another plugin's process and is not ours to write to.
-ONCE=""; case "${CLAUDE_PLUGIN_DATA:-}" in *oh-my-fable*) OURS=true;; *) OURS=false;; esac
+# The last version seen is kept in the plugin's data folder (OURS, near the top). Without that folder, or when it
+# cannot be written, nothing is shown, so the line cannot repeat every session.
+ONCE=""
+# A new context (startup, /clear, compaction) holds block N only when this SessionStart adds it: clear the marker, and
+# set it again when N was added. Markers older than a week are removed at startup.
+if [ "$OURS" = true ] && [ -n "$SID" ]; then
+  rm -f "$NMARK" 2>/dev/null
+  case "$STATE" in rules-file|hook-only) [ "$HIGH_EFFORT" = true ] && n_mark;; esac
+  [ "$SOURCE" = startup ] && find "${NMARK%/*}" -type f -mtime +7 -exec rm -f {} + 2>/dev/null
+fi
 if [ "$SOURCE" = startup ] && [ "$OURS" = true ] && [ -n "$VERSION" ]; then
   SEEN="$(head -1 "$CLAUDE_PLUGIN_DATA/last-version" 2>/dev/null | tr -cd '0-9.')"
   if [ "$SEEN" != "$VERSION" ]; then

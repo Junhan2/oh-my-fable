@@ -99,5 +99,41 @@ out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "rules file v3, background: no second block E" "$out" lacks "$E_RECAP"
 expect "rules file v3: the notice to refresh it" "$out" has "Run /fable-setup refresh"
 
+# ---- effort raised mid-session: block N once per context, through PostToolUse
+N_NOW="Effort for this session is now"
+runp() {   # like run, with the --post-tool-use argument the PostToolUse hook passes
+  local input="$1"; shift
+  printf '%s' "$input" | env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" CLAUDE_PROJECT_DIR="$TMP/proj" \
+    CLAUDE_PLUGIN_DATA="$TMP/data-oh-my-fable" "$@" bash "$ROOT/hooks/session-start.sh" --post-tool-use
+}
+TOOL='{"hook_event_name":"PostToolUse","session_id":"s1","tool_name":"Bash"}'
+setup hook-only
+out="$(runp "$TOOL" CLAUDE_EFFORT=high)"
+expect "PostToolUse at high adds nothing" "$out" empty
+out="$(runp "$TOOL" CLAUDE_EFFORT=max)"
+expect "PostToolUse at max adds block N" "$out" has "$N_NOW max"
+expect "PostToolUse output names its event" "$out" has '"hookEventName":"PostToolUse"'
+out="$(runp "$TOOL" CLAUDE_EFFORT=max)"
+expect "PostToolUse adds block N only once per context" "$out" empty
+out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s2","effort":{"level":"xhigh"}}')"
+expect "without CLAUDE_EFFORT the input's effort.level decides" "$out" has "$N_NOW xhigh"
+out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s3","agent_id":"a1"}' CLAUDE_EFFORT=max)"
+expect "a tool call inside a subagent adds nothing" "$out" empty
+out="$(printf '%s' '{"hook_event_name":"PostToolUse","session_id":"s4"}' | env -i HOME="$HOME" PATH="$PATH" \
+  CLAUDE_CONFIG_DIR="$TMP/cfg" CLAUDE_PROJECT_DIR="$TMP/proj" CLAUDE_PLUGIN_DATA="$TMP/other-plugin" CLAUDE_EFFORT=max \
+  bash "$ROOT/hooks/session-start.sh" --post-tool-use)"
+expect "without the plugin's own data folder nothing is added (it could not stop repeats)" "$out" empty
+out="$(run '{"hook_event_name":"SessionStart","source":"startup","session_id":"s5"}' CLAUDE_CODE_EFFORT_LEVEL=max)"
+expect "SessionStart at max adds block N, said as the starting level" "$out" has "This session started at max effort"
+out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s5"}' CLAUDE_EFFORT=max)"
+expect "after SessionStart added N, PostToolUse adds no second copy" "$out" empty
+run '{"hook_event_name":"SessionStart","source":"compact","session_id":"s5"}' CLAUDE_CODE_EFFORT_LEVEL=medium >/dev/null
+out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s5"}' CLAUDE_EFFORT=max)"
+expect "after a compaction without N, PostToolUse adds it again" "$out" has "$N_NOW max"
+setup hook-only
+printf '# my own rules\n' > "$TMP/cfg/rules/oh-my-fable.md"
+out="$(runp "$TOOL" CLAUDE_EFFORT=max)"
+expect "a user-managed rules file: PostToolUse stays silent" "$out" empty
+
 printf '%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

@@ -217,7 +217,7 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
 - N8 review rounds at `xhigh`/`max` · Sonnet 5.5 "Steer initiative and scope" (Thoroughness): after finishing, it can
   start its own review and hardening rounds, sometimes with reviewer subagents. Fable 5.2 "Set expectations for
   subagents": at these levels it used subagents to review its own work, which Fable 5.1 did not. ✅ when the surface carries block N
-  (`skills/fable/references/prompt-blocks.md`) or the plugin adds it (sessions resolved at `xhigh`/`max`);
+  (`skills/fable/references/prompt-blocks.md`) or the plugin adds it (sessions at `xhigh`/`max`, also when the level rises mid-session);
   ⚠️ when a rule asks for extra review rounds or reviewer subagents on every task at these levels; ⚪ when effort is
   `high` or below.
 - N9 open-ended requests · Sonnet 5.5 "Steer initiative and scope": "show me what you can do" can start a build
@@ -236,7 +236,8 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
 - N12 per-step hook text · Sonnet 5.5 "Mid-turn user messages": text added after the tool results on every step
   (a countdown, per-step instructions) can make it treat genuine user messages as prompt injection. ⚠️ when a
   `PostToolUse`/`PostToolBatch` hook returns `additionalContext` on every call on a Sonnet 5.5 or Haiku 5.5 surface
-  (Haiku 5.5 "Mid-turn user messages" says the same). An occasional reminder is fine. Hooks are defined in settings
+  (Haiku 5.5 "Mid-turn user messages" says the same). An occasional reminder is fine; the plugin's own `PostToolUse`
+  hook adds block N at most once per context. Hooks are defined in settings
   files, which are not opened (they can hold secrets): report this note as not checked and say that `/hooks` lists
   every configured hook with where it comes from.
 - N13 progress updates at set points · Opus 5.5 and Sonnet 5.5 "User-facing progress updates": after removing "hold
