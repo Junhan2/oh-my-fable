@@ -1,6 +1,8 @@
 ---
 name: fable-audit
 description: 'Read-only gap check. Finds which of the 16 sections of Anthropic''s Fable 5.1 prompting guide your CLAUDE.md, rules files, and agent system prompts are missing, which of your rules push against a section, and what the plugin already covers; the Fable 5.2 / Opus 5 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 model notes are listed unscored. Changes nothing; it prints suggested wording to add and stops. For dated, stale or contradictory text to remove, use Claude Code''s /doctor prompt-audit instead. Use /fable-setup to apply changes, /fable-status to see what is in effect. Triggers: "/fable-audit", "가이드 대조", "가이드에서 빠진 것", "check against the Fable guide", "which guide sections am I missing", "what does the prompting guide say that my rules lack".'
+allowed-tools:
+  - Bash(bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --status)
 disallowed-tools: Edit, Write, NotebookEdit
 ---
 # fable-audit · which guide sections your prompts are missing
@@ -30,7 +32,10 @@ live wording, then every place it is or isn't satisfied).
 Default set:
 - `./CLAUDE.md`, `./.claude/CLAUDE.md`, `~/.claude/CLAUDE.md` (honour `CLAUDE_CONFIG_DIR`)
 - every `*.md` in `~/.claude/rules/` and `./.claude/rules/`
-- `~/.claude/settings.json`, `./.claude/settings.json`, and `CLAUDE_CODE_EFFORT_LEVEL` (sections 1 and 14)
+- `bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --status`, exactly as written, from the project root, and the env var
+  `CLAUDE_CODE_EFFORT_LEVEL` (sections 1 and 14). Never open Claude Code's settings files (`settings*.json` in any
+  scope): they can hold secrets, and Anthropic's prompt-audit guide says not to read them. The script reads only the
+  effort keys and prints none of the rest.
 - the plugin's active rule text: `${CLAUDE_PLUGIN_ROOT}/hooks/always-on.md`, plus
   `autonomy-unattended.md` (three paragraphs) and `subagent.md`. Read `~/.claude/oh-my-fable.json` first; if the plugin is disabled
   or absent, skip these and say so in the header line, because then nothing is covered for free.

@@ -18,16 +18,17 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
 - Scope: setting
 - Asks: start at `high`, then measure `low`/`medium`/`xhigh`/`max` against your own tasks. Effort names do not
   carry over from Fable 5.
-- Check: `effortLevel` in `~/.claude/settings.json` and `./.claude/settings.json`,
-  `modelSettings.<model>.effortLevel`, the env var `CLAUDE_CODE_EFFORT_LEVEL`, and any `maxEffortLevel` (top-level or
-  under `modelSettings.<model>`), which caps whatever wins. Report which one wins and whether a cap lowers it. For an
-  agent file, whether `effort:` is set; without it a subagent on the session's model inherits the session level, one
+- Check: the `effort` and `effort_source` lines of `--status` (SKILL.md, Step 1; `live` = this session's level,
+  exact, whatever set it) and the env var `CLAUDE_CODE_EFFORT_LEVEL`, which beats every saved level. Claude Code's
+  settings files are not opened (they can hold secrets), so whether a level is saved for the model or set for this
+  session only is not known. For an agent file, whether `effort:` is set; without it a subagent on the session's model inherits the session level, one
   on a different model uses that model's saved level or its default (Claude Code 2.1.317), and
   `CLAUDE_CODE_SUBAGENT_EFFORT` (2.1.316) sets the level when nothing else names one.
-- Verdict rules: a pinned `xhigh`/`max` with no note of why → ⚠️ (see section 14 for the cost). No value set → ✅
-  (Fable 5.1 defaults to `high`, Opus 5.5 and Sonnet 5.5 to `medium` in Claude Code: each is its guide's starting
-  point for agentic work; Fable 5.2 also defaults to `medium` in Claude Code, see N4). A user-scope top-level
-  `effortLevel` → note that Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 ignore it.
+- Verdict rules: an `xhigh`/`max` pinned by the env var or an agent file with no note of why → ⚠️ (see section 14
+  for the cost). A live `xhigh`/`max` with no such pin → name it with section 14; it may be saved for the model or set
+  for this session only, which the audit cannot tell apart. Otherwise ✅ (Fable 5.1 defaults to `high`, Opus 5.5 and
+  Sonnet 5.5 to `medium` in Claude Code: each is its guide's starting point for agentic work; Fable 5.2 also defaults
+  to `medium` in Claude Code, see N4).
 - Plugin: not written by the plugin since 2.2.0; `/fable-status` shows the level and its source.
 
 ## 2. ask-for-user-facing-progress-updates
@@ -231,10 +232,11 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   run, built, or type-checked, run a real check that exercises the change before reporting it done". 🟡 when effort
   is `low` somewhere and no such rule exists; ⚪ otherwise. Opposite of N1: keep one real check, no re-check loops.
 - N12 per-step hook text · Sonnet 5.5 "Mid-turn user messages": text added after the tool results on every step
-  (a countdown, per-step instructions) can make it treat genuine user messages as prompt injection. Check
-  `settings.json` for `PostToolUse`/`PostToolBatch` hooks that return `additionalContext` on every call; ⚠️ when one
-  does on a Sonnet 5.5 or Haiku 5.5 surface (Haiku 5.5 "Mid-turn user messages" says the same). An occasional
-  reminder is fine.
+  (a countdown, per-step instructions) can make it treat genuine user messages as prompt injection. ⚠️ when a
+  `PostToolUse`/`PostToolBatch` hook returns `additionalContext` on every call on a Sonnet 5.5 or Haiku 5.5 surface
+  (Haiku 5.5 "Mid-turn user messages" says the same). An occasional reminder is fine. Hooks are defined in settings
+  files, which are not opened (they can hold secrets): report this note as not checked and say that `/hooks` lists
+  every configured hook with where it comes from.
 - N13 progress updates at set points · Opus 5.5 and Sonnet 5.5 "User-facing progress updates": after removing "hold
   all findings for the final response", both follow an instruction for updates at set points (a line before the
   first tool call, a short recap at the end); it helps most in human-in-the-loop work. ✅ when section 2 is ✅.

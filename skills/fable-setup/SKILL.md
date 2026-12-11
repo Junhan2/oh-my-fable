@@ -1,6 +1,8 @@
 ---
 name: fable-setup
 description: 'Optional, recommended once. The plugin works with no setup (hook delivery, auto-detected mode, subagents covered). Use /fable-setup to move the base rules into a rules file (the recommended delivery, also the one for agent teams) or a CLAUDE.md section, pin interactive/unattended mode, see where effort comes from, or audit CLAUDE.md for conflicting rules. To see what is in effect, use /fable-status instead. Triggers: "/fable-setup", "fable 세팅", "환경 점검", "무인 모드로", "apply the Fable guide", "set up for a Claude model", "unattended mode", "rules file".'
+allowed-tools:
+  - Bash(bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --status)
 ---
 # fable-setup · choose delivery and mode, see where effort comes from; audit conflicts
 
@@ -18,9 +20,11 @@ questions, see Step 7) · `remove` (undo everything, see Step 6). To see what is
 `/fable-status`.
 
 ## Step 1 · Detect (one batch of reads, silent)
-`./CLAUDE.md`, `./.claude/CLAUDE.md`, `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `./.claude/settings.json`,
-`~/.claude/oh-my-fable.json`, `./.claude/oh-my-fable.json`, `~/.claude/rules/`, `./.claude/rules/`,
-`claude --version`, and the environment variable `CLAUDE_CODE_EFFORT_LEVEL`.
+`./CLAUDE.md`, `./.claude/CLAUDE.md`, `~/.claude/CLAUDE.md`, `~/.claude/oh-my-fable.json`, `./.claude/oh-my-fable.json`,
+`~/.claude/rules/`, `./.claude/rules/`, `claude --version`, the environment variable `CLAUDE_CODE_EFFORT_LEVEL`, and
+`bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh" --status`, exactly as written, from the project root (effort and its source,
+rules source, mode). Never open Claude Code's settings files (`settings*.json` in any scope): they can hold secrets,
+and Anthropic's prompt-audit guide says not to read them.
 
 ## Step 2 · Questions: one AskUserQuestion call with up to two questions
 Bundle questions 1 and 2 into a single AskUserQuestion call (it supports several questions at once), each with
