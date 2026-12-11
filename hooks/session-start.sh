@@ -3,8 +3,8 @@
 #   SessionStart    · the always-on working rules for the main session (plus a one-line status for the user)
 #   SubagentStart   · a short version of the rules for subagents spawned with the Agent tool (forks skipped), also
 #                     sent at the SessionStart a subagent runs after it compacts
-#   PostToolUse     · (--post-tool-use) block N once per context when the live effort is xhigh or max and nothing
-#                     added it yet: /effort or the model changed mid-session, or the level was unknown at session start
+#   PostToolUse     · (--post-tool-use) block N once per context, at the first tool call that runs at xhigh or max
+#                     (the live level, however it was set: saved, --effort, /effort or a model switch)
 #   --status      · print what is in effect (used by /fable-status); writes nothing
 # For the user (never Claude's context), on a new session: the status line (plugin option status_line, on by default),
 # one welcome line on the first session after install, one line saying what changed on the first session after an
