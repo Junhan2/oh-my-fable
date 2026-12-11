@@ -1,0 +1,12 @@
+## Capabilities relevant to prompting
+## Calibrate effort
+## Prompts written for thinking disabled
+## Unattended agentic runs
+## Safeguard refusals
+## User-facing progress updates
+## Explore context in multiapp workflows
+## Time signals for multiagent harnesses
+## Thinking instructions in chat system prompts
+## Mark pasted text in user messages
+## Tools for complex visual inputs
+## Frontend design defaults

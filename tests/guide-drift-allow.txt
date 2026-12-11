@@ -1,0 +1,25 @@
+# Sentences tests/guide-drift.sh does not expect to find in the guides as written.
+# own: a sentence the plugin wrote itself (not checked).
+# adapted: PLUGIN SENTENCE => GUIDE SENTENCE ||| GUIDE SENTENCE ... (every guide sentence must still be in a guide).
+# One sentence per line, straight quotes, single spaces, exactly as the check prints it.
+
+# always-on.md, rules-file.md, rules-file-unattended.md: the plugin's own framing
+own: These are default working rules.
+own: If CLAUDE.md or a rules file states an explicit opposite instruction, that instruction wins.
+own: Put anything the user needs to read as written, such as a prompt you rewrote, a table, or a question for them, in reply text: before your first tool call or in your last message.
+own: A note written between tool calls may reach them only as a one-line summary.
+
+# subagent.md: the plugin's own lines for subagents
+own: You are a subagent.
+own: The user cannot see this conversation or answer questions.
+own: If you are blocked, state the blocker and what you tried in your final message instead of asking.
+own: Your final message is the only thing the caller sees: lead with the result and the evidence, and keep file dumps out of it.
+
+# subagent.md: the short form of block A's last-paragraph check
+adapted: If it is a plan, a question, or a promise about work you have not done, do that work now with tool calls. => If it is a plan, an analysis, a question, a list of next steps, or a promise about work you have not done ('I'll…', 'let me know when…'), do that work now with tool calls.
+
+# block L: the short form of one sentence of the Fable 5.1 "Delivering work" block
+adapted: If one part turns out to be blocked, complete every other part in full and say exactly what you left out and why. => If one part turns out to be blocked, complete every other part in full and say exactly what you left out and why
+
+# block M: the Opus 5.5 "Unattended agentic runs" paragraph, its four numbered stops made one sentence (prompt-blocks.md, M)
+adapted: Four ways of ending a turn while work the user asked for is still owed are not wanted: a long summary of what was done that closes by announcing the next step and has no tool call, so the next thing never starts; an offer to carry on with something unless the user would prefer otherwise, which stops to wait for an answer the user was not going to give; a list of decisions for the user when, by your own account, none of them blocks the rest of the work; and deciding that this is a good place to report, because the turn has been long or a milestone is done. => The user has seen you end turns in four ways while work they asked for was still owed, and does not want any of them. ||| One: a long summary of what was done that closes by announcing the next step and has no tool call, so the next thing never starts. ||| Two: an offer to carry on with something unless the user would prefer otherwise, which stops to wait for an answer the user was not going to give. ||| Three: a list of decisions for the user when, by your own account, none of them blocks the rest of the work. ||| Four: deciding that this is a good place to report, because the turn has been long or a milestone is done.

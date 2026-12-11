@@ -1,0 +1,11 @@
+## Calibrate effort
+## Steer initiative and scope
+## Running without up-front thinking
+## Reasoning tasks with JSON output
+## User-facing progress updates
+## Tool use in chat and knowledge work
+## Mid-turn user messages
+## Verification on coding tasks
+## Tolerant tool-call handling
+## Tools for complex visual inputs
+## Safeguard refusals

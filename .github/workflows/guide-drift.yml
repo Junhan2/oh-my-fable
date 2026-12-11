@@ -1,0 +1,56 @@
+# Weekly check that the guide text this plugin quotes still matches Anthropic's prompting guides (tests/guide-drift.sh).
+# On a difference it opens an issue, or comments on the open one, with the check's output and the latest claude.dev
+# posts and platform release notes, where new guidance usually appears first.
+name: Guide drift
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"   # Mondays 04:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare quoted text and headings with the live guides
+        id: drift
+        run: |
+          set +e
+          bash tests/guide-drift.sh > drift.txt 2>&1
+          code=$?
+          cat drift.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the drift issue
+        if: steps.drift.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.drift.outputs.code }}
+        run: |
+          curl -fsSL https://claude.dev/rss.xml -o rss.xml || : > rss.xml
+          curl -fsSL https://platform.claude.com/docs/en/release-notes/overview.md -o notes.md || : > notes.md
+          {
+            echo "The weekly guide check (\`bash tests/guide-drift.sh\`) exited with $CODE (1: quoted text or headings differ, 2: a guide page could not be fetched)."
+            echo
+            echo '```text'
+            cat drift.txt
+            echo '```'
+            echo
+            echo "Latest claude.dev posts:"
+            grep -oE '<title>(<!\[CDATA\[)?[^<]*(\]\]>)?</title>' rss.xml \
+              | sed -e 's/<\/*title>//g' -e 's/<!\[CDATA\[//' -e 's/\]\]>//' -e "s/&apos;/'/g" -e 's/&quot;/"/g' -e 's/&amp;/\&/g' \
+              | sed -n '2,7p' | sed 's/^/- /'
+            echo
+            echo "Latest platform release notes:"
+            awk '/^#{2,4} / { n++; if (n > 3) exit; print "- **" substr($0, index($0, " ") + 1) "**"; next } n >= 1 && /^[-*] / { print "  " substr($0, 1, 220) }' notes.md
+          } > body.md
+          title="Prompting guide text changed"
+          num="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$num" ]; then gh issue comment "$num" --body-file body.md
+          else gh issue create --title "$title" --body-file body.md; fi

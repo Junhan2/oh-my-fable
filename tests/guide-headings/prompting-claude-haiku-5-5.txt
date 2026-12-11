@@ -1,0 +1,9 @@
+## Use effort to control thinking
+## Accurate search results
+## Use adaptive thinking with JSON output and your own tools
+## Prevent early stopping in long agent prompts
+## Tell coding agents to verify their changes
+## Mid-turn user messages
+## Keep chatbots to their system prompt
+## Keep reasoning out of user-facing text
+## Safeguard refusals

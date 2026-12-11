@@ -1,0 +1,9 @@
+## Capability improvements
+## Response length and verbosity
+## User-facing progress updates
+## Written deliverable length
+## Task scope and over-verification
+## Controlling subagent spawning
+## Self-correction
+## Running with thinking disabled
+## Reasoning in the response
