@@ -32,7 +32,7 @@ one-line options and the recommended one marked. No preamble, no explanation par
 steps for the user, so prefer asking over leaving something for them to do by hand.
 
 1. **Where should the rules live?**
-   - `Rules file + hook (recommended)` · base rules in `~/.claude/rules/oh-my-fable.md` (auto-loaded; per the docs agent teammates load it, the hook does not reach them in a verified way); the hook adds only what depends on the session (the unattended paragraphs, block N at `xhigh`/`max`) and the short version for Explore/Plan subagents. Claude Code's hooks doc says to prefer CLAUDE.md-style files for instructions that never change, and that hook text framed as system commands can trigger prompt-injection defenses
+   - `Rules file + hook (recommended)` · base rules in `~/.claude/rules/oh-my-fable.md` (auto-loaded; per the docs agent teammates load it, the hook does not reach them in a verified way); the hook adds only what depends on the session (the unattended paragraphs, block N at `xhigh`/`max`) and the short version for Explore/Plan/web-fetch subagents. Claude Code's hooks doc says to prefer CLAUDE.md-style files for instructions that never change, and that hook text framed as system commands can trigger prompt-injection defenses
    - `Hook only (zero-setup default)` · nothing written; the hook carries everything for the main session and sends the short version to every subagent. Always current after a plugin update, nothing to clean up on uninstall
    - `CLAUDE.md section` · inside your CLAUDE.md, static, needs edit approval (not in auto mode)
 2. **How do you mostly work?**

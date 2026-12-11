@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # oh-my-fable hook. Three events, one script:
 #   SessionStart    · the always-on working rules for the main session (plus a one-line status for the user)
-#   SubagentStart   · a short version of the rules for subagents spawned with the Agent tool (forks skipped)
+#   SubagentStart   · a short version of the rules for subagents spawned with the Agent tool (forks skipped), also
+#                     sent at the SessionStart a subagent runs after it compacts
 #   PostModelSwitch · block N when a mid-session model switch moves the session to xhigh or max effort
 #   --status      · print what is in effect (used by /fable-status); writes nothing
 # For the user (never Claude's context), on a new session: the status line (plugin option status_line, on by default),
@@ -30,9 +31,12 @@
 #   4. nothing else: the hook carries everything (hook only)
 # Effort: when the level resolved at SessionStart is xhigh or max, the hook also adds effort-high.md (block N, from
 # the Sonnet 5.5 guide: stop after the checks pass, no self-started review rounds) in states 2 and 4.
-# Subagents: Explore and Plan never load CLAUDE.md or rules files, so they get the short rules from this hook
-# whenever the plugin is enabled. Other subagents get the short rules only in hook-only delivery (otherwise the
-# rules file or CLAUDE.md section already reaches them).
+# Subagents: Explore, Plan and web-fetch never load CLAUDE.md or rules files ("The built-in Explore, Plan, and
+# web-fetch agents skip this", subagents doc), so they get the short rules from this hook whenever the plugin is
+# enabled. Other subagents get the short rules only in hook-only delivery (otherwise the rules file or CLAUDE.md
+# section already reaches them). A subagent that compacts runs SessionStart with agent_id and agent_type (Claude Code
+# 2.1.323+) and gets the same as at SubagentStart, never the main session's rules. That includes a fork: compaction
+# replaces the conversation it inherited.
 # A custom subagent whose definition sets omitClaudeMd: true (Claude Code 2.1.271+) loads no rules files either:
 # measured 2026-09-29 on 2.1.284, such an agent saw neither ~/.claude/rules/*.md, the project's .claude/rules/*.md,
 # nor CLAUDE.md, while the same agent without the flag saw all three. SubagentStart input carries only agent_type,
@@ -58,6 +62,12 @@ jget() { printf '%s' "$IN" | tr -d '[:space:]' | grep -o "\"$1\":\"[^\"]*\"" | h
 EVENT="$(jget hook_event_name)"; SOURCE="$(jget source)"; AGENT="$(jget agent_type)"
 # a fork inherits the whole conversation, these rules included (sub-agents doc): nothing to add, so stop before any work
 [ "$EVENT" = SubagentStart ] && [ "$AGENT" = fork ] && exit 0
+# SessionStart inside a subagent that compacted carries agent_id and agent_type (changelog 2.1.323). agent_id alone can
+# also mark an in-process teammate, and agent_type alone a main session started with --agent (hooks doc, common input
+# fields), so it takes both.
+SUBAGENT=false
+[ "$EVENT" = SubagentStart ] && SUBAGENT=true
+[ "$EVENT" = SessionStart ] && [ -n "$AGENT" ] && [ -n "$(jget agent_id)" ] && SUBAGENT=true
 
 # read a JSON string/bool value for key $2 from file $1, ignoring whitespace; empty if absent
 val() { [ -f "$1" ] || return 0; tr -d '[:space:]' < "$1" | grep -o "\"$2\":\"\{0,1\}[A-Za-z-]*" | head -1 | sed 's/.*://; s/"//g'; }
@@ -144,7 +154,7 @@ level_rank() { case "$1" in low) echo 1;; medium) echo 2;; high) echo 3;; xhigh)
 key_val() { grep -o "\"$1\":\"[^\"]*\"" | head -1 | sed 's/^[^:]*://; s/"//g'; }   # first "key":"value" on stdin
 top_val() { sed "s/\"[^\"]*\":{[^{}]*\"$1\":\"[^\"]*\"[^{}]*}//g" | key_val "$1"; }   # the same, outside per-model objects
 EFFORT=""; SRC=""; HIGH_EFFORT=false; MODEL_NOTE=""
-SJ=""; [ "$EVENT" != SubagentStart ] && [ -f "$CFG/settings.json" ] && SJ="$(tr -d '[:space:]' < "$CFG/settings.json")"
+SJ=""; [ "$SUBAGENT" = false ] && [ -f "$CFG/settings.json" ] && SJ="$(tr -d '[:space:]' < "$CFG/settings.json")"
 # resolve_effort: sets EFFORT, SRC and HIGH_EFFORT for $MODEL (may be empty); MODEL_NOTE follows a source read for it
 resolve_effort() {
   EFFORT=""; SRC=""; HIGH_EFFORT=false
@@ -216,7 +226,7 @@ if [ "$STATUS" = true ]; then
   case "$STATE" in
     disabled|user-rules) SUB="nothing from the hook";;
     hook-only) SUB="short rules to every subagent (SubagentStart hook)";;
-    *) SUB="base file reaches regular subagents; Explore and Plan get the short rules from the hook";;
+    *) SUB="base file reaches regular subagents; Explore, Plan and web-fetch get the short rules from the hook";;
   esac
   printf 'plugin_version: %s\nconfig_dir: %s\nproject_dir: %s\nentrypoint: %s\nenabled: %s\nmode: %s%s\ndelivery_config: %s\nrules_source: %s\nbase_file: %s\nrules_file_version: %s\nplugin_rules_version: %s\neffort: %s\neffort_source: %s\nsubagents: %s\nnotice: %s\n' \
     "${VERSION:-?}" "$CFG" "$PROJ" "${CLAUDE_CODE_ENTRYPOINT:-(none, interactive)}" "$ENABLED" "$MODE" "$AUTO" "$DELIVERY" "$STATE" "${BASE:-(none)}" "${RULES_V:-(n/a)}" "${PLUGIN_V:-?}" "$EFFORT" "${SRC:-(n/a)}" "$SUB" "${NOTICE:-(none)}"
@@ -225,14 +235,14 @@ fi
 
 [ "$STATE" = disabled ] && exit 0
 
-# ---------- SubagentStart ----------
-if [ "$EVENT" = SubagentStart ]; then
+# ---------- SubagentStart, or SessionStart after a subagent compacts ----------
+if [ "$SUBAGENT" = true ]; then
   case "$STATE" in
     user-rules) exit 0;;
     hook-only) ;;
-    *) case "$AGENT" in Explore|Plan) ;; *) exit 0;; esac;;
+    *) case "$AGENT" in Explore|Plan|web-fetch) ;; *) exit 0;; esac;;
   esac
-  printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":"%s"}}\n' "$(jesc < "$HERE/subagent.md")"
+  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$EVENT" "$(jesc < "$HERE/subagent.md")"
   exit 0
 fi
 
