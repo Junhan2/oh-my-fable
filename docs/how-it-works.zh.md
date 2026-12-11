@@ -63,7 +63,7 @@ Fable 5.2 更严格地按提示词的字面执行：审批规则和积累下来�
 - **文字过密** · `Please remove all mannered prose.`
 - **总结资料** · 附上一个正确示例（模块 J）。
 - **写给没看过程的人的报告** · Fable 5.2 指南的 "Communicating clearly" 段落（模块 P）：按没看过工具调用和文件的读者来写。
-- **连结构一起交给它的自有代码** · `This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.`（模块 Q，Fable 5.2 指南）。只在希望它边做边合并重复代码、改进结构时使用；没要求的改动也会变多，请直接看 diff。
+- **连结构一起交给它的自有代码** · `You are the owner and long-term maintainer of this codebase, and its design is up to you.`（模块 Q，Fable 5.2 指南）。只在希望它边做边合并重复代码、改进结构时使用；没要求的改动也会变多，请直接看 diff。
 
 ## 第 2 层 · 常驻规则
 
@@ -96,7 +96,7 @@ Fable 5.2 更严格地按提示词的字面执行：审批规则和积累下来�
 - 直接对接 API · 需开启 `thinking.display: "updates"`，否则进度备注不会到达界面。对话历史只追加（含 thinking 块），每轮提醒用 turn-scoped system message，压缩用服务端压缩或模块 K。
 - 子代理 · 启动工具立即返回，结果以后续消息送回。Claude Code 子代理会继承会话的 effort，但 Claude 可以只为那一次调用指定级别（Agent 工具，2.1.292 或更新）；想固定的话在 agent 文件的头部信息（frontmatter）写 `effort:`。钩子拿不到子代理的 effort，所以以 `xhigh` 或 `max` 启动的子代理不会收到模块 N。
 - 视觉 · 图表和表格配上裁剪放大工具即可获得大部分收益。
-- 拒绝 · 处理 `stop_reason: "refusal"`。用"有没有 bug？"代替"能编译吗？"。
+- 拒绝 · 处理 `stop_reason: "refusal"`。在 Fable 5.1 上用"有没有 bug？"代替"能编译吗？"（这条建议只针对 Fable 5.1）。
 
 ## 模型差异
 

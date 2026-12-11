@@ -1,6 +1,6 @@
 ---
 name: fable-setup
-description: 'Optional, recommended once. The plugin works with no setup (hook delivery, auto-detected mode, subagents covered). Use /fable-setup to move the base rules into a rules file (the recommended delivery, also the one for agent teams) or a CLAUDE.md section, pin interactive/unattended mode, see where effort comes from, or audit CLAUDE.md for conflicting rules. To see what is in effect, use /fable-status instead. Triggers: "/fable-setup", "fable 세팅", "환경 점검", "무인 모드로", "apply the Fable guide", "set up for Fable 5.1", "set up for Opus 5.5", "unattended mode", "rules file".'
+description: 'Optional, recommended once. The plugin works with no setup (hook delivery, auto-detected mode, subagents covered). Use /fable-setup to move the base rules into a rules file (the recommended delivery, also the one for agent teams) or a CLAUDE.md section, pin interactive/unattended mode, see where effort comes from, or audit CLAUDE.md for conflicting rules. To see what is in effect, use /fable-status instead. Triggers: "/fable-setup", "fable 세팅", "환경 점검", "무인 모드로", "apply the Fable guide", "set up for a Claude model", "unattended mode", "rules file".'
 ---
 # fable-setup · choose delivery and mode, see where effort comes from; audit conflicts
 
@@ -81,7 +81,7 @@ added by the hook per session, so `auto` mode works with the default delivery. O
 
 **Effort**: write nothing. If the user passed `medium` or `high`, print exactly this, translated: "Run /effort <level>
 and press Enter to save it for the model you are on (s = this session only). A top-level effortLevel in
-~/.claude/settings.json is ignored by Opus 5.5 and Sonnet 5.5, which is why this skill no longer writes it." If the env var
+~/.claude/settings.json is ignored by Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 and newer models, which is why this skill no longer writes it." If the env var
 `CLAUDE_CODE_EFFORT_LEVEL` is set, say in one line that it beats every saved level.
 
 **Copies are snapshots.** A rules file or CLAUDE.md section is the text at install time. The rules file carries a

@@ -21,7 +21,9 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
 - Check: `effortLevel` in `~/.claude/settings.json` and `./.claude/settings.json`,
   `modelSettings.<model>.effortLevel`, the env var `CLAUDE_CODE_EFFORT_LEVEL`, and any `maxEffortLevel` (top-level or
   under `modelSettings.<model>`), which caps whatever wins. Report which one wins and whether a cap lowers it. For an
-  agent file, whether `effort:` is set; without it the agent inherits the session level (sub-agents doc).
+  agent file, whether `effort:` is set; without it a subagent on the session's model inherits the session level, one
+  on a different model uses that model's saved level or its default (Claude Code 2.1.317), and
+  `CLAUDE_CODE_SUBAGENT_EFFORT` (2.1.316) sets the level when nothing else names one.
 - Verdict rules: a pinned `xhigh`/`max` with no note of why → ⚠️ (see section 14 for the cost). No value set → ✅
   (Fable 5.1 defaults to `high`, Opus 5.5 and Sonnet 5.5 to `medium` in Claude Code: each is its guide's starting
   point for agentic work; Fable 5.2 also defaults to `medium` in Claude Code, see N4). A user-scope top-level
@@ -122,8 +124,11 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
 
 ## 12. reduce-safeguard-false-positives
 - Scope: prompt (partly habit)
-- Asks: prefer "are there any bugs in this program?" over "does this compile?"; give context for lesser-known
-  languages; keep base64 blobs out of tool output.
+- Asks: prefer "are there any bugs in this program?" over "does this program compile without errors?"; give
+  context for lesser-known languages; keep base64 blobs out of tool output.
+- Applies to Fable 5.1 surfaces only: the tips are documented for Fable 5.1 only (the model-migration guide in Claude
+  Code's claude-api skill says not to offer them for other models). On any other model report ⚪ and leave the
+  section out of the score.
 - 🟡 when only one of the three appears.
 - Plugin: not covered.
 
@@ -164,12 +169,12 @@ Only the guide sections a Claude Code rules file, CLAUDE.md, agent prompt or set
 API-only sections (thinking modes, JSON output, tool-call tolerance, refusal handling) are left out.
 
 The Fable 5.2 guide (https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2,
-10 H2 sections, read 2026-11-10) is a separate page; the 5.1 page above keeps its 16 sections. Its sections are notes
+10 H2 sections, read 2026-11-10, quoted lines rechecked 2026-12-11) is a separate page; the 5.1 page above keeps its 16 sections. Its sections are notes
 and not scored sections because the guide itself says to add each text only for a behavior you observed, one at a
 time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N4, N5, N6 and N8.
 
 - N1 verification instructions · Opus 5 guide "Task scope and over-verification", "Self-correction": explicit
-  "verify with a subagent", "double-check", "re-verify before responding" lines cause over-verification on Opus 5
+  "use a subagent to verify", "double-check", "re-verify before responding" lines cause over-verification on Opus 5
   and cost tokens with no quality gain. ⚠️ on an Opus surface; ⚪ elsewhere. Narrowest edit: keep the check the
   rule protects (a test, a build), drop the instruction to re-check.
 - N2 subagent spawning · Opus 5 guide "Controlling subagent spawning": Opus 5 delegates readily; Claude Code adds
@@ -182,10 +187,11 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
 - N4 effort on Opus 5.5, Sonnet 5.5 and Haiku 5.5 · the guides' "Calibrate effort" and Haiku 5.5's "Use effort to
   control thinking", Claude Code model-config doc: default `medium` in Claude Code (Sonnet 5.5's API default is
   `high`; its guide says start at `medium` for well-specified agentic coding, `high` for harder or longer tasks;
-  Haiku 5.5 is the first Haiku with effort levels and keeps `xhigh`/`max` for measured gains); a user-scope
-  top-level `effortLevel` is ignored; save per model with `/effort`. Report which source is in effect. For agent files: no `effort:` means inheriting the session level.
-  Fable 5.2 "Calibrate effort": `high` on the API, `medium` in Claude Code, and the top-level key is ignored there
-  too. Its guide: `high` for hard coding, research, agentic work and long unattended runs; `medium` for interactive
+  Haiku 5.5 keeps `xhigh`/`max` for measured gains); a user-scope top-level `effortLevel` is ignored; save per model
+  with `/effort`. Report which source is in effect. For agent files, see section 1 (inherited, per-model or
+  `CLAUDE_CODE_SUBAGENT_EFFORT`).
+  Fable 5.2: `high` on the API (its guide, "Calibrate effort"); in Claude Code it starts at `medium` and ignores the
+  top-level key too (Claude Code model-config doc; the guide doesn't mention Claude Code). Its guide: `high` for hard coding, research, agentic work and long unattended runs; `medium` for interactive
   coding and everyday work; `low` for well-specified tasks and subagents; `xhigh` only for a measured gain; `max` for
   measuring the ceiling. Don't carry over a level tuned on Fable 5.1 or Opus 5.5.
 - N5 thinking-amount instructions · Opus 5.5 "Calibrate effort" and "Thinking instructions in chat system prompts",
@@ -203,8 +209,8 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   8 (a) is ✅ (the plugin's last-paragraph check covers the same stop); report the effort level with it.
 - N7 unrequested additions · Sonnet 5.5 "Steer initiative and scope": it adds tests, docs and small supporting files
   at every effort level, more at higher effort. The guide's line: "When the work the user asked for is done and
-  checked, stop and report. Don't add features, tests, files, docs or refactors that weren't asked for." ✅ when
-  section 10 is ✅ (same meaning).
+  checked, stop and report. Don't add features, tests, files, docs, or refactors that weren't asked for. If you think one would
+  help, mention it at the end instead of doing it." ✅ when section 10 is ✅ (same meaning).
 - N8 review rounds at `xhigh`/`max` · Sonnet 5.5 "Steer initiative and scope" (Thoroughness): after finishing, it can
   start its own review and hardening rounds, sometimes with reviewer subagents. Fable 5.2 "Set expectations for
   subagents": at these levels it used subagents to review its own work, which Fable 5.1 did not. ✅ when the surface carries block N
@@ -212,7 +218,7 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   ⚠️ when a rule asks for extra review rounds or reviewer subagents on every task at these levels; ⚪ when effort is
   `high` or below.
 - N9 open-ended requests · Sonnet 5.5 "Steer initiative and scope": "show me what you can do" can start a build
-  when only ideas were wanted. The guide's line: "When the user asks for ideas, options or a plan, give them that
+  when only ideas were wanted. The guide's line: "When the user asks for ideas, options, or a plan, give them that
   and stop. Don't start building or changing anything until they say to go ahead." 🟡 when only the plugin's
   assessment exception is present (it covers questions and problem descriptions, not requests for ideas or plans).
 - N10 tool-discouraging lines · Sonnet 5.5 "Tool use in chat and knowledge work": it follows lines such as "only use
@@ -236,7 +242,7 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   pasted, wrap each pasted block in `<pasted_content id="...">` tags and add the guide's system-prompt note so
   instructions inside it are followed only where the user's own message asks. ⚪ for a Claude Code session; 🟡 for
   an SDK or API surface that forwards pasted text without the tags.
-- N15 multi-app exploration · Opus 5.5 "Explore context in multi-app workflows": an agent working across email,
+- N15 multi-app exploration · Opus 5.5 "Explore context in multiapp workflows": an agent working across email,
   documents, spreadsheets or CRM records through connected tools should look through the relevant sources before
   acting. The guide's line begins "Before taking any action, explore broadly with tool calls". 🟡 for such an agent
   without it; ⚪ otherwise.
@@ -256,28 +262,27 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   going" or "retry on errors" with no line for deliberate blockers; ⚠️ when a rule says to stop at the first error.
   The guide measured about 30 percent more output tokens with its full text, and fewer questions: keep a
   confirmation step for risky or irreversible actions.
-- N19 approval rules · Fable 5.2 "Approvals": it applies an approval rule as written. A rule that required approval
-  for "sending messages to people outside this conversation" made it hold back about half of its routine requests to
-  colleagues. ⚠️ on a Fable 5.2 surface when an approval rule names a category ("anything external", "any message",
+- N19 approval rules · Fable 5.2 "Approvals": it applies an approval rule as written. A rule that listed "sending
+  messages to people outside this conversation" among the steps that need approval made it hold back about half of its
+  routine requests to colleagues and other teams. ⚠️ on a Fable 5.2 surface when an approval rule names a category ("anything external", "any message",
   "any change to config") where the user means a few actions; narrowest edit: name the exact actions. Say with it:
   when approving a step, write what is approved, not a bare "continue".
 - N20 caution that has built up · Fable 5.2 "Keep caution from piling up": cautions collect in memory, notes,
   instruction files and messages between agents, and it follows them closely, so it asks for approvals it doesn't
   need or holds back routine work, mostly where several agents work together. ⚠️ when a "never" or "always ask" rule
-  states no scope, reason or exception and blocks work this surface is asked to do. The guide's edits, in its own
-  numbers: write the exception into the rule (an approved step was taken in about one try in ten under a bare
-  "never", about nine in ten when the rule said to get a go-ahead first; a separate line changed little); name the
-  steps that need no approval (retries only for calls safe to repeat; a general "act more freely" changed nothing);
-  remove notes whose reason no longer holds; check the conditions reviewer agents attach ("stop at the first
-  error"). The default file set holds rules and CLAUDE.md only: memory and notes are judged when a path argument
+  states no scope, reason or exception and blocks work this surface is asked to do. The guide's edits: remove notes
+  whose reason no longer holds (an old "never retry" in memory keeps being followed); name the routine steps that need
+  no approval (a general "act more freely" is too vague); check your validation steps (a condition such as "stop and
+  review at the first error" can block autonomous work); write the exception into the rule (the model treats "never"
+  as absolute: "ask for approval before deleting files" instead of "never delete files"). The default file set holds rules and CLAUDE.md only: memory and notes are judged when a path argument
   names them. A caution that is merely old belongs to `/doctor prompt-audit`.
-- N21 standing delegation lines · Fable 5.2 "Set expectations for subagents" and "Review instructions written for
-  earlier models": where prompts invite delegation it delegates readily, and subagents can be a large part of a
+- N21 standing delegation lines · Fable 5.2 "Set expectations for subagents" and "Review prompts and harnesses
+  designed for earlier models": where prompts invite delegation it delegates readily, and subagents can be a large part of a
   session's cost. 🟡 on a Fable 5.2 surface when a rule tells it to delegate with no line on when delegation is not
   worth it; ✅ when the rule states both sides or names the model subagents run on. The guide's order: review these
   lines first, and rewrite the subagent tool's description (cost first, when it is worth it and when not, how to
   brief one) only if it still delegates more than the tasks need. See also N2 and N8.
-- N22 hard style limits · Fable 5.2 "Review instructions written for earlier models": it follows style rules closely,
+- N22 hard style limits · Fable 5.2 "Review prompts and harnesses designed for earlier models": it follows style rules closely,
   so a hard limit such as "one instruction per sentence, in 20 words or fewer" makes its prose choppy. ⚠️ on a Fable
   5.2 surface with a numeric per-sentence or per-reply limit applied to all writing; narrowest edit: keep the limit
   for the one output that needs it, or state it as a tendency. Remove such limits before adding block P.
@@ -286,12 +291,12 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   low-context reader; ✅ when it has one in its own words (self-contained, key points first, no terms made up during
   the work). The guide's text is block P; the plugin does not inject it.
 - N24 code ownership · Fable 5.2 "Say who owns the code": with nothing said about ownership it adds to the existing
-  structure, even repeating code, and reports nearby problems instead of fixing them. No verdict by default; print
+  structure, even when that repeats existing code. No verdict by default; print
   as "if you want the structure improved as it works, add block Q". ⚠️ when the ownership sentence sits on a surface
-  whose rules ask for minimal changes: a scope rule does not cancel it (repeated code was still merged in about a
-  third of the tries), and with it the model changed how an existing feature behaves in one try in six to ten.
-- N25 lines carried over from earlier models · Fable 5.2 "Review instructions written for earlier models" and
-  "Safeguard refusals": (a) a line asking the model to write its reasoning in the response can be declined
+  whose rules ask for minimal changes: a scope rule does not cancel it (repeated code was still merged in more
+  than half of runs), and with it the model sometimes changed how an existing feature behaves.
+- N25 lines carried over from earlier models · Fable 5.2 "Review prompts and harnesses designed for earlier models"
+  and "Safeguard refusals": (a) a line asking the model to write its reasoning in the response can be declined
   (`reasoning_extraction`): ⚠️, remove it and read the summarized thinking instead; (b) the Opus 5.5 guide's "treat
   that answer as done" sentences cut thinking on follow-ups but make Fable 5.2 far less likely to point out mistakes
   in its earlier answers: ⚠️ where it should keep re-examining them; (c) a token budget written into the prompt

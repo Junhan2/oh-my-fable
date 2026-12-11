@@ -63,7 +63,7 @@ Add depending on the request:
 - **Dense prose** · `Please remove all mannered prose.`
 - **Summarising sources** · include one correct example (block J).
 - **A report someone will read cold** · the Fable 5.2 guide's "Communicating clearly" text (block P): write for a reader who has not seen the tool calls or the files.
-- **Your own codebase, structure included** · `This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.` (block Q, Fable 5.2 guide). Only when you want repeated code merged and the structure improved as it works; it also makes more changes you did not ask for, so read the diff.
+- **Your own codebase, structure included** · `You are the owner and long-term maintainer of this codebase, and its design is up to you.` (block Q, Fable 5.2 guide). Only when you want repeated code merged and the structure improved as it works; it also makes more changes you did not ask for, so read the diff.
 
 ## Layer 2 · always-on
 
@@ -94,7 +94,7 @@ Under `claude -p` the hook is not told the model, so there only `CLAUDE_CODE_EFF
 - Direct API integrations · set `thinking.display: "updates"` or progress notes never reach the UI. Keep history append-only (thinking blocks included), send per-turn reminders as turn-scoped system messages, use server-side compaction or block K.
 - Subagents · the start tool returns immediately; results come back as later messages. Claude Code subagents inherit the session's effort unless Claude passes a level for that one call (Agent tool, 2.1.292 or newer); pin one with `effort:` in the agent file's frontmatter. The hook is not told a subagent's effort, so a subagent started at `xhigh` or `max` does not get block N.
 - Vision · a crop-and-zoom tool gives most of the gain on charts and tables.
-- Refusals · handle `stop_reason: "refusal"`. Ask "Are there any bugs?" rather than "Does it compile?".
+- Refusals · handle `stop_reason: "refusal"`. On Fable 5.1, ask "Are there any bugs?" rather than "Does it compile?" (the tip is documented for Fable 5.1 only).
 
 ## Model differences
 

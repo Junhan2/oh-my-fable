@@ -63,7 +63,7 @@ Fable 5.2는 프롬프트에 적힌 말을 더 그대로 따릅니다. 승인 �
 - **글이 빽빽할 때** · `Please remove all mannered prose.`
 - **자료 요약** · 올바른 답 예시 1건(블록 J)을 같이 줌.
 - **과정을 못 본 사람이 읽을 보고** · Fable 5.2 가이드의 "Communicating clearly" 문단(블록 P). 도구 호출도 파일도 보지 못한 독자를 기준으로 쓰게 함.
-- **구조까지 맡길 내 코드** · `This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.` (블록 Q, Fable 5.2 가이드). 중복 코드를 합치고 구조를 고치길 원할 때만. 시키지 않은 변경도 늘어나니 diff를 직접 볼 것.
+- **구조까지 맡길 내 코드** · `You are the owner and long-term maintainer of this codebase, and its design is up to you.` (블록 Q, Fable 5.2 가이드). 중복 코드를 합치고 구조를 고치길 원할 때만. 시키지 않은 변경도 늘어나니 diff를 직접 볼 것.
 
 ## 2층 · 상시 규칙
 
@@ -96,7 +96,7 @@ Claude Code 훅 문서가 훅 텍스트를 시스템 명령이 아닌 사실 문
 - API 직접 연동 · `thinking.display: "updates"`를 켜야 진행 메모가 화면에 옴. 대화 이력은 덧붙이기만(thinking 블록 포함), 턴마다 넣는 알림은 turn-scoped system message로. 압축은 서버 압축 또는 블록 K.
 - 서브에이전트 · 시작 도구는 즉시 반환, 결과는 나중 메시지로. Claude Code 서브에이전트는 세션의 effort를 물려받습니다. 다만 Claude가 그 호출에만 단계를 정해 넘길 수 있고(Agent 도구, 2.1.292 이상), 고정하려면 에이전트 파일 머리말(frontmatter)에 `effort:`. 훅은 서브에이전트의 effort를 전달받지 못하므로 `xhigh`·`max`로 띄운 서브에이전트에는 블록 N이 붙지 않습니다.
 - 비전 · 차트·표는 crop-and-zoom 도구를 붙이면 대부분의 이득.
-- 거절(`stop_reason: "refusal"`) 처리 · "컴파일 되나요?" 대신 "버그 있나요?"로 묻기.
+- 거절(`stop_reason: "refusal"`) 처리 · Fable 5.1에서는 "컴파일 되나요?" 대신 "버그 있나요?"로 묻기(Fable 5.1에만 문서화된 요령).
 
 ## 모델별 차이
 

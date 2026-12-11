@@ -19,7 +19,7 @@
 | Dense prose | `Please remove all mannered prose.` |
 | No lists where lists belong | replace anti-formatting rules with block I |
 | Source text copied into summaries unmarked | block J example |
-| Benign code request refused | ask "Are there any bugs?"; link docs for obscure languages |
+| Benign code request refused | on Fable 5.1: ask "Are there any bugs?"; link docs for obscure languages |
 
 Full block texts: [`skills/fable/references/prompt-blocks.md`](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md)
 

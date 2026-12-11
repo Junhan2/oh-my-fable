@@ -86,7 +86,7 @@ files could not be read), or NEEDS_CONTEXT (say which path you need).
 ## Notes
 - The checklist is a snapshot of the guide as of 2026-09-29; the model notes as of 2026-09-29 (Opus 5, Opus 5.5,
   Sonnet 5.5 guides), 2026-10-11 (Haiku 5.5 guide) and 2026-11-10 (Fable 5.2 guide, a separate page from the 5.1
-  guide this audit scores). If the live guide has more or differently named
+  guide this audit scores); the quoted lines were rechecked against the live guides on 2026-12-11. If the live guide has more or differently named
   sections, say so in the header line rather than silently auditing an old list.
 - Auditing a Claude Code machine is the common case, so sections 4, 14 and 16 usually resolve to ⚪ or a setting
   finding. That is a correct result, not a thin one.
