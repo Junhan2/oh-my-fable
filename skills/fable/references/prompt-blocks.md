@@ -39,6 +39,8 @@ Keep changes to what the request needs. Something else you notice worth doing, c
 First privately list what you need next; then request every item that doesn't depend on another's result in this one response.
 ```
 
+oh-my-fable puts B only in the subagent rules (`hooks/subagent.md`) since 2.9.0. In the main session Claude Code's own system prompt already says "Independent tool calls can run in parallel in one response.", and in this plugin's `batch-independent-reads` eval Haiku 5.5 read the files in one response in 3 of 3 runs without the plugin.
+
 ## C · Targeted edits over whole-file rewrites (system prompt or first user message)
 
 ```text

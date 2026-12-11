@@ -12,7 +12,7 @@ The official guides are a symptom-to-fix list for these shifts; this plugin appl
 
 - **Always-on rules** · automatically once installed, no files
 
-  At every session start the hook injects the official guides' always-on rules (autonomy, scope limits, deliver what was asked, targeted edits, progress updates, formatting, batched tool calls) verbatim in English. Headless and SDK sessions automatically get the "the user is not watching" paragraph and the "don't stop on a progress report" paragraph (from the Opus 5.5 guide) and the lines on working through ordinary obstacles (block O, from the Fable 5.2 guide), sessions at `xhigh`/`max` effort get the "stop once the checks pass" paragraph (block N, from the Sonnet 5.5 guide), and subagents started with the Agent tool get a short version. No rules file, no CLAUDE.md edit.
+  At every session start the hook injects the official guides' always-on rules (autonomy, scope limits, deliver what was asked, targeted edits, progress updates, formatting) verbatim in English. Headless and SDK sessions automatically get the "the user is not watching" paragraph and the "don't stop on a progress report" paragraph (from the Opus 5.5 guide) and the lines on working through ordinary obstacles (block O, from the Fable 5.2 guide), sessions at `xhigh`/`max` effort get the "stop once the checks pass" paragraph (block N, from the Sonnet 5.5 guide), and subagents started with the Agent tool get a short version. No rules file, no CLAUDE.md edit.
 
 - `/fable` · when a request is short or vague
 
@@ -41,7 +41,7 @@ The guide's fixes fall into three layers, each applied differently.
 | Layer | What | How it is applied |
 |---|---|---|
 | **1. Every request** | goal, context, scope, done criteria, the "assess only" exception, search nudge for time-sensitive questions, long-output note | filled in by `/fable` |
-| **2. Always-on** | autonomy, scope and test limits, deliver what was asked, targeted edits, progress updates, formatting rule, batched tool calls, blocking mid-task stops in unattended and background sessions | injected by the plugin hook at session start |
+| **2. Always-on** | autonomy, scope and test limits, deliver what was asked, targeted edits, progress updates, formatting rule, blocking mid-task stops in unattended and background sessions | injected by the plugin hook at session start |
 | **3. Settings** | interactive/background/unattended mode, effort (saved per model), thinking.display, conversation-history rules, subagents, vision crop | mode is auto-detected; only when you want to change it, `/fable-setup` writes the mode, points you to `/effort` for effort, and reports the rest as a checklist |
 
 ## Layer 1 · every request
@@ -83,7 +83,7 @@ Under `claude -p` the hook is not told the model, so there only `CLAUDE_CODE_EFF
 | **E** progress updates | one opening line, brief updates, a closing recap that stands on its own | first delete any old "hold everything for the final response" rule. The plugin adds it per mode: all of it when interactive, the one-line-update sentence and the recap in the background, the recap alone when unattended |
 | **+** read as written | a rewritten prompt, a table, or a question for the user goes in reply text, before the first tool call or in the last message | the plugin's own line, not a guide quote. Reason: on current models a note written between tool calls can reach the user only as a one-line summary (thinking doc, "Progress updates between tool calls") |
 | **I** formatting rule | lists when the content is multifaceted, minimal formatting when asked, prose in conversation | delete old "no formatting" rules; 5.1 already under-formats |
-| **B** batched tool calls | list what you need, then request every independent item in one response | |
+| **B** batched tool calls | list what you need, then request every independent item in one response | subagents only since 2.9.0: in the main session Claude Code's own system prompt already says "Independent tool calls can run in parallel in one response." |
 | **N** stop once the checks pass | when the requested work is done and its checks pass, stop and report; no self-started review or hardening rounds, no reviewer subagents unless a review was asked for; suggest a deeper review at the end instead | from the Sonnet 5.5 guide. Only for sessions at `xhigh`/`max` effort; in the guide's test (Sonnet 5.5, `max`) it stopped reviewer subagents and cut session cost by about a third with no quality change. The Fable 5.2 guide reports the same habit on Fable 5.2 at these levels |
 | **O** work through ordinary obstacles | diagnose errors, timeouts, locked files, empty results and failing tools, then continue another way; leave alone what someone deliberately blocked (a file marked not to be touched, withheld access, a safety guardrail), say so, and look for another safe way | from the Fable 5.2 guide "Finish the whole task". Unattended and background sessions and subagents only; in an interactive Fable 5.2 session Claude Code 2.1.321 carries its own text to the same effect |
 

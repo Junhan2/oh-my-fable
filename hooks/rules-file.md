@@ -1,4 +1,4 @@
-<!-- oh-my-fable:rules v4 · written by /fable-setup · base rules without block E (progress updates); the plugin hook adds per session block E for the session's mode, and the unattended paragraphs in background or unattended sessions · if you uninstall the plugin, delete this file too (/fable-setup remove does both) -->
+<!-- oh-my-fable:rules v4 · written by /fable-setup · base rules without block E (progress updates) and block B (batched tool calls, which Claude Code's own system prompt already asks for); the plugin hook adds per session block E for the session's mode, and the unattended paragraphs in background or unattended sessions · if you uninstall the plugin, delete this file too (/fable-setup remove does both) -->
 
 These are default working rules. If CLAUDE.md or a rules file states an explicit opposite instruction, that instruction wins.
 
@@ -17,5 +17,3 @@ The number of tokens used to edit files is best minimized, all else being equal.
 Put anything the user needs to read as written, such as a prompt you rewrote, a table, or a question for them, in reply text: before your first tool call or in your last message. A note written between tool calls may reach them only as a one-line summary.
 
 Use lists and bullet points when asked to, or when the content is multifaceted enough that they help with clarity. If the person explicitly requests minimal formatting, always format your responses without bullet points, headers, lists, or bold emphasis, as requested. In conversational, personal, or emotional exchanges, keep to plain prose.
-
-First privately list what you need next; then request every item that doesn't depend on another's result in this one response.

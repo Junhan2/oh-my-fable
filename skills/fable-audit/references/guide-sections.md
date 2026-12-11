@@ -47,7 +47,7 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
 - Asks: a nudge to list what is needed next privately, then request everything independent in one response.
 - Satisfied by: any rule requiring parallel/batched independent tool calls in one message.
 - Conflict signals: "one tool call at a time", "ask before each command".
-- Plugin: covered (`always-on.md`, last line).
+- Plugin: covered (`subagent.md` for subagents; in the main session Claude Code's own system prompt already says "Independent tool calls can run in parallel in one response.", so since 2.9.0 the plugin leaves block B out there).
 
 ## 4. keep-the-conversation-history-append-only
 - Scope: harness

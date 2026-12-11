@@ -13,7 +13,7 @@ be opened before the block is printed.
 
 This skill handles the **per-request layer** only: the four fields every request needs, plus the guide
 blocks that depend on the request. The always-on rules (autonomy, scope limits, scope of the deliverable,
-targeted edits, progress updates, formatting, batching, and early stops in background and unattended sessions) are injected by this plugin's SessionStart hook, so never repeat them here.
+targeted edits, progress updates, formatting, and early stops in background and unattended sessions) are injected by this plugin's SessionStart hook, so never repeat them here.
 
 ## Mode
 - **Default: rewrite, show, then execute in the same turn.** Do not stop after showing the prompt.
@@ -62,7 +62,7 @@ Write task-specific parts (goal, context, scope, done) in the user's language so
    minimal changes or the code is someone else's (Q pulls against the always-on scope rule, block D).
 
 **Never attach blocks A, B, C, D, E, I, L, M, N, or O.** They are the always-on layer, which the plugin's hook, a rules
-file or a CLAUDE.md section delivers (N only at `xhigh`/`max`; M and O only where the hook adds them). If the user
+file or a CLAUDE.md section delivers (N only at `xhigh`/`max`; M and O only where the hook adds them; B only to subagents, since Claude Code's own system prompt already asks the main session for parallel tool calls). If the user
 turned that layer off or keeps their own rules file, leave them out all the same. The improved
 request stays short: four fields and only the conditional lines from item 6.
 
