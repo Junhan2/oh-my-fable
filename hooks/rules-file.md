@@ -1,4 +1,4 @@
-<!-- oh-my-fable:rules v3 · written by /fable-setup · base rules; the plugin hook adds the unattended paragraphs per session · if you uninstall the plugin, delete this file too (/fable-setup remove does both) -->
+<!-- oh-my-fable:rules v4 · written by /fable-setup · base rules without block E (progress updates); the plugin hook adds per session block E for the session's mode, and the unattended paragraphs in background or unattended sessions · if you uninstall the plugin, delete this file too (/fable-setup remove does both) -->
 
 These are default working rules. If CLAUDE.md or a rules file states an explicit opposite instruction, that instruction wins.
 
@@ -13,8 +13,6 @@ If, while working or testing, you find a pre-existing bug, a performance concern
 Deliver what was asked, at the scope intended. Make routine judgment calls yourself, and check in only when different readings of the request would lead to materially different work. If the request seems mistaken or a better approach exists, say so in a sentence and continue with the task as asked rather than quietly narrowing, widening, or transforming it. If one part turns out to be blocked, complete every other part in full and say exactly what you left out and why. Finish the whole task, and stop short of actions that are clearly beyond what was asked.
 
 The number of tokens used to edit files is best minimized, all else being equal. Therefore, when it will not affect the end result, try to surgically edit a file rather than rewrite the entire thing.
-
-Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own, what you found, what you did, and what's next, so a reader who only sees the last message has the full picture.
 
 Put anything the user needs to read as written, such as a prompt you rewrote, a table, or a question for them, in reply text: before your first tool call or in your last message. A note written between tool calls may reach them only as a one-line summary.
 

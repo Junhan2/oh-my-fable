@@ -13,8 +13,10 @@
 #   {"enabled": true, "mode": "auto" | "interactive" | "unattended", "delivery": "hook" | "rules-file" | "claude-md"}
 # mode "auto" (default): unattended when Claude Code was started through the SDK or headless mode
 # (CLAUDE_CODE_ENTRYPOINT is sdk-cli, sdk-ts, or sdk-py; `claude -p`, Agent SDK apps, and agent harnesses set
-# this), interactive otherwise (terminal, IDE). The SessionStart hook input carries no permission mode and not always the model,
-# so the entrypoint is the only per-session signal.
+# this); otherwise background when CLAUDE_JOB_DIR is set ("Set by Claude Code in each background session", env-vars
+# doc; seen in the SessionStart hook on 2.1.345); interactive otherwise (terminal, IDE). The SessionStart hook input
+# carries no permission mode and not always the model, so these two variables are the only per-session signals.
+# CLAUDE_CODE_SESSION_ATTENDED is not documented, so --status only shows it.
 # Merge rule: a project file may only turn the plugin OFF ("enabled": false). "mode" and "delivery" are read
 # from the global file only, so a cloned repository cannot switch an agent to unattended mode.
 # Defaults: enabled, auto, hook.
@@ -24,7 +26,9 @@
 #      and says so once per session when the section is older than this plugin's text (marker `start vN`, or
 #      `start vN uM` when the section also holds the unattended paragraphs)
 #   2. rules/oh-my-fable.md written by /fable-setup (marker oh-my-fable:rules vN): Claude Code auto-loads it for the
-#      main session, regular subagents and teams; the hook adds only the unattended paragraphs per session and
+#      main session, regular subagents and teams; the hook adds only what depends on the session (block E for the
+#      session's mode, which rules files from v4 on leave out, and the unattended paragraphs in background or
+#      unattended sessions) and
 #      warns once per session when the plugin ships a newer version of that file (or, when the file is newer than
 #      this plugin copy, says to start a new session instead of refreshing)
 #   3. any other rules/oh-my-fable.md (user-managed): hook stays silent
@@ -79,10 +83,14 @@ ENABLED=true; MODE=auto; DELIVERY=hook
 [ "$(val "$GLOBAL" enabled)" = "false" ] && ENABLED=false
 [ "$(val "$LOCAL" enabled)" = "false" ] && ENABLED=false
 m="$(val "$GLOBAL" mode)"; case "$m" in interactive|unattended) MODE="$m";; esac
-AUTO=""
+AUTO=""; MODE_WHY="pinned in $GLOBAL"
 if [ "$MODE" = auto ]; then
-  case "${CLAUDE_CODE_ENTRYPOINT:-}" in sdk-cli|sdk-ts|sdk-py) MODE=unattended;; *) MODE=interactive;; esac
   AUTO=" (auto)"
+  case "${CLAUDE_CODE_ENTRYPOINT:-}" in
+    sdk-cli|sdk-ts|sdk-py) MODE=unattended; MODE_WHY="entrypoint $CLAUDE_CODE_ENTRYPOINT";;
+    *) if [ -n "${CLAUDE_JOB_DIR:-}" ]; then MODE=background; MODE_WHY="CLAUDE_JOB_DIR is set"
+       else MODE=interactive; MODE_WHY="entrypoint ${CLAUDE_CODE_ENTRYPOINT:-(none)}, no CLAUDE_JOB_DIR"; fi;;
+  esac
 fi
 d="$(val "$GLOBAL" delivery)"; [ -n "$d" ] && DELIVERY="$d"
 
@@ -228,8 +236,10 @@ if [ "$STATUS" = true ]; then
     hook-only) SUB="short rules to every subagent (SubagentStart hook)";;
     *) SUB="base file reaches regular subagents; Explore, Plan and web-fetch get the short rules from the hook";;
   esac
-  printf 'plugin_version: %s\nconfig_dir: %s\nproject_dir: %s\nentrypoint: %s\nenabled: %s\nmode: %s%s\ndelivery_config: %s\nrules_source: %s\nbase_file: %s\nrules_file_version: %s\nplugin_rules_version: %s\neffort: %s\neffort_source: %s\nsubagents: %s\nnotice: %s\n' \
-    "${VERSION:-?}" "$CFG" "$PROJ" "${CLAUDE_CODE_ENTRYPOINT:-(none, interactive)}" "$ENABLED" "$MODE" "$AUTO" "$DELIVERY" "$STATE" "${BASE:-(none)}" "${RULES_V:-(n/a)}" "${PLUGIN_V:-?}" "$EFFORT" "${SRC:-(n/a)}" "$SUB" "${NOTICE:-(none)}"
+  JOB="${CLAUDE_JOB_DIR:+set}"
+  printf 'plugin_version: %s\nconfig_dir: %s\nproject_dir: %s\nentrypoint: %s\nenabled: %s\nmode: %s%s\nmode_reason: %s\njob_dir: %s\nsession_attended: %s\ndelivery_config: %s\nrules_source: %s\nbase_file: %s\nrules_file_version: %s\nplugin_rules_version: %s\neffort: %s\neffort_source: %s\nsubagents: %s\nnotice: %s\n' \
+    "${VERSION:-?}" "$CFG" "$PROJ" "${CLAUDE_CODE_ENTRYPOINT:-(none)}" "$ENABLED" "$MODE" "$AUTO" "$MODE_WHY" "${JOB:-(not set)}" \
+    "${CLAUDE_CODE_SESSION_ATTENDED:-(not set)} (reference only: not documented, not used for the mode)" "$DELIVERY" "$STATE" "${BASE:-(none)}" "${RULES_V:-(n/a)}" "${PLUGIN_V:-?}" "$EFFORT" "${SRC:-(n/a)}" "$SUB" "${NOTICE:-(none)}"
   exit 0
 fi
 
@@ -262,25 +272,49 @@ fi
 # ---------- SessionStart (or run by hand) ----------
 # Each injected part opens with a one-line factual lead-in: the hooks doc asks for additionalContext written as
 # factual statements, because text framed as out-of-band system commands can trigger prompt-injection defenses.
-# The rule paragraphs themselves are unchanged.
-if [ "$AUTO" = "" ]; then UNATTENDED_LEAD="The user set oh-my-fable to unattended mode for every session; the user's standing rules for such sessions follow."
-else UNATTENDED_LEAD="This session was started headless (entrypoint ${CLAUDE_CODE_ENTRYPOINT:-unknown}); the user's standing rules for such sessions follow."; fi
-UNATTENDED="$UNATTENDED_LEAD$P2$(cat "$HERE/autonomy-unattended.md")"
+# The rule paragraphs themselves are unchanged, except for the two per-mode cuts below.
+if [ -z "$AUTO" ]; then MODE_LEAD="The user set oh-my-fable to $MODE mode for every session; the user's standing rules for such sessions follow."
+elif [ "$MODE" = background ]; then MODE_LEAD="This session was started in the background (CLAUDE_JOB_DIR is set); the user's standing rules for such sessions follow."
+else MODE_LEAD="This session was started headless (entrypoint ${CLAUDE_CODE_ENTRYPOINT:-unknown}); the user's standing rules for such sessions follow."; fi
+# The unattended paragraphs say the user is not watching. Someone may check on a background session, so there the
+# plugin's own sentence replaces that one; the rest is unchanged. tests/hook-input.sh fails when the replacement misses.
+U_SENT="The user is not watching in real time and cannot answer questions mid-task, so asking 'Want me to…?' or 'Shall I…?' will block the work."
+BG_SENT="This session runs as a background job. The user may check in, but may also be away for a long time, so a question can leave the work waiting."
+U_TEXT="$(cat "$HERE/autonomy-unattended.md")"
+[ "$MODE" = background ] && U_TEXT="${U_TEXT/"$U_SENT"/$BG_SENT}"
+UNATTENDED="$MODE_LEAD$P2$U_TEXT"
+# Block E (progress updates) per mode. The Fable 5.2 guide says to use it "where a human is directly in the loop", notes
+# about 20 percent more output tokens, and offers "Every few tool calls, give the user a one-line update on where
+# things stand." for other sessions. Background: that sentence, then the recap sentence. Unattended: the recap alone.
+E_FULL="$(grep '^Before you start, say in a line' "$HERE/always-on.md" | head -1)"
+E_RECAP="${E_FULL#"Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. "}"
+case "$MODE" in
+  interactive) E_MODE="$E_FULL";;
+  background)  E_MODE="Every few tool calls, give the user a one-line update on where things stand. $E_RECAP";;
+  *)           E_MODE="$E_RECAP";;
+esac
 HIGH="$(high_paragraph)"
 CTX=""
 case "$STATE" in
   claude-md|user-rules) ;;
   rules-file)   # the base rules come from the rules file; add only what depends on this session
+    # a rules file written by 2.8.0 or earlier (v3) still holds the full block E: add no second copy
+    grep -qF 'Close with a short recap' "$BASE" && E_MODE=""
     EXTRA=""
-    [ "$MODE" = unattended ] && EXTRA="$UNATTENDED"
+    if [ "$MODE" = interactive ]; then
+      [ -n "$E_MODE" ] && EXTRA="The user's standing rule for progress updates follows.$P2$E_MODE"
+    else
+      EXTRA="$UNATTENDED"; [ -n "$E_MODE" ] && EXTRA="$EXTRA$P2$E_MODE"
+    fi
     [ "$HIGH_EFFORT" = true ] && EXTRA="${EXTRA:+$EXTRA$P2}$HIGH"
     [ -n "$EXTRA" ] && CTX="# Working rules (oh-my-fable), this session$P2$EXTRA";;
   hook-only)
     BODY="$(cat "$HERE/always-on.md")"
+    [ "$MODE" = interactive ] || BODY="${BODY/"$E_FULL"/$E_MODE}"
     HEAD="$(printf '%s\n' "$BODY" | sed -n '1p')"
     REST="$(printf '%s\n' "$BODY" | sed '1d')"
     CTX="The user installed oh-my-fable; these are the user's standing working rules.$P2$HEAD"
-    [ "$MODE" = unattended ] && CTX="$CTX$P2$UNATTENDED"
+    [ "$MODE" = interactive ] || CTX="$CTX$P2$UNATTENDED"
     CTX="$CTX"$'\n'"$REST"
     [ "$HIGH_EFFORT" = true ] && CTX="$CTX$P2$HIGH";;
 esac

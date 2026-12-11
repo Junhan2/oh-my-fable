@@ -59,6 +59,15 @@ First remove any line like "hold all findings for the final response". Then:
 Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own, what you found, what you did, and what's next, so a reader who only sees the last message has the full picture.
 ```
 
+The Fable 5.2 guide ("Signal intent") says to use this text "where a human is directly in the loop" and that output
+tokens per task rose by roughly 20 percent with it. The plugin's hook adds it whole only in interactive sessions. In
+background sessions it adds the guide's alternative from "Update system prompt instructions", then the recap
+sentence; in unattended sessions the recap sentence alone. The alternative, verbatim:
+
+```text
+Every few tool calls, give the user a one-line update on where things stand.
+```
+
 ## F · Writing density (writing tasks; user message preferred)
 
 Short form usually suffices:
@@ -159,7 +168,7 @@ The model asks less often with it, so keep your own confirmation step for risky 
 adapt the text, keep its distinction between the two kinds of obstacle.
 
 The plugin's hook injects only the sentences that carry that distinction, into subagents (`hooks/subagent.md`) and
-unattended sessions (`hooks/autonomy-unattended.md`); blocks A and M already say the rest. It is not added to the
+background and unattended sessions (`hooks/autonomy-unattended.md`); blocks A and M already say the rest. It is not added to the
 base rules: Claude Code 2.1.321 carries its own version of this text in a Fable 5.2 session (seen 2026-11-10 in an
 interactive session's system prompt; not checked for headless runs or other models).
 

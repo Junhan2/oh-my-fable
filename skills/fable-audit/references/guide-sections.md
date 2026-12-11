@@ -38,7 +38,9 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
   while working, (c) a closing recap that stands on its own.
 - Conflict signals: "hold all findings for the final response", "no closing recap", "do not narrate",
   "only reply when finished". The guide says remove these *before* adding anything.
-- Plugin: covered (`always-on.md`, progress paragraph).
+- Plugin: covered (`always-on.md`, progress paragraph). The hook adds it per mode: the full text in interactive
+  sessions, the guide's one-line-update sentence and the recap in background sessions, the recap alone in unattended
+  ones (Fable 5.2 guide: "Use this text where a human is directly in the loop").
 
 ## 3. batch-independent-tool-calls-in-agent-loops
 - Scope: prompt

@@ -13,7 +13,7 @@ be opened before the block is printed.
 
 This skill handles the **per-request layer** only: the four fields every request needs, plus the guide
 blocks that depend on the request. The always-on rules (autonomy, scope limits, scope of the deliverable,
-targeted edits, progress updates, formatting, batching, and early stops in unattended sessions) are injected by this plugin's SessionStart hook, so never repeat them here.
+targeted edits, progress updates, formatting, batching, and early stops in background and unattended sessions) are injected by this plugin's SessionStart hook, so never repeat them here.
 
 ## Mode
 - **Default: rewrite, show, then execute in the same turn.** Do not stop after showing the prompt.

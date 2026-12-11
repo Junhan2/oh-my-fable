@@ -16,13 +16,15 @@ check() {
   [ "$2" -le "$LIMIT" ] || { echo "  over $LIMIT: $1"; fail=1; }
 }
 # hook-only delivery (no rules file in the empty config folder), run by hand so the output is the plain context
-# followed by a blank line and the status line in parentheses
+# followed by a blank line and the status line in parentheses. The third argument sets CLAUDE_JOB_DIR (background);
+# empty otherwise, so a test run inside a background session still measures the interactive text.
 context() {
   CLAUDE_CONFIG_DIR="$TMP/cfg" CLAUDE_PROJECT_DIR="$TMP/proj" CLAUDE_CODE_ENTRYPOINT="$1" CLAUDE_CODE_EFFORT_LEVEL="$2" \
-    bash "$ROOT/hooks/session-start.sh" </dev/null | sed '/^(oh-my-fable /,$d' | wc -c | tr -d ' '
+    CLAUDE_JOB_DIR="${3:-}" bash "$ROOT/hooks/session-start.sh" </dev/null | sed '/^(oh-my-fable /,$d' | wc -c | tr -d ' '
 }
 check "session start, interactive, high effort" "$(context cli high)"
 check "session start, interactive, max effort" "$(context cli max)"
+check "session start, background, max effort" "$(context cli max "$TMP/job")"
 check "session start, unattended, max effort" "$(context sdk-cli max)"
 check "subagent start (hooks/subagent.md)" "$(wc -c < "$ROOT/hooks/subagent.md" | tr -d ' ')"
 exit "$fail"

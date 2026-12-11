@@ -36,7 +36,7 @@ steps for the user, so prefer asking over leaving something for them to do by ha
    - `Hook only (zero-setup default)` · nothing written; the hook carries everything for the main session and sends the short version to every subagent. Always current after a plugin update, nothing to clean up on uninstall
    - `CLAUDE.md section` · inside your CLAUDE.md, static, needs edit approval (not in auto mode)
 2. **How do you mostly work?**
-   - `Auto (recommended)` · detects per session: unattended for headless/SDK/agent runs, interactive in the terminal or IDE
+   - `Auto (recommended)` · detects per session: unattended for headless/SDK/agent runs, background for sessions Claude Code runs in the background (the unattended paragraphs, worded for a user who may check in), interactive in the terminal or IDE
    - `Interactive` · always as if you watch and steer
    - `Unattended` · always adds the three unattended paragraphs ("the user is not watching", the early-stop list, and the ordinary-obstacle lines), even in the terminal
 
@@ -62,23 +62,25 @@ Ask in the user's language.
 ```
 If the write is refused, print the JSON and path; defaults apply without a file.
 
-**Rules text** = `always-on.md`, with `autonomy-unattended.md` inserted after the heading when unattended. English
-regardless of the user's language. The rules file carries the base rules only; the unattended paragraphs are always
-added by the hook per session, so `auto` mode works with the default delivery. Only the CLAUDE.md section is static.
+**Rules text** = `always-on.md`; when unattended, the text of `rules-file-unattended.md` below its marker line (the
+unattended paragraphs after the heading, block E cut to its recap sentence). English regardless of the user's language.
+The rules file carries the base rules without block E (progress updates): the hook adds block E for the session's
+mode, and the unattended paragraphs in background or unattended sessions, so `auto` mode works with the default
+delivery. Only the CLAUDE.md section is static.
 
 - `hook` (hook only, default): write nothing besides the config; make sure no `rules/oh-my-fable.md` with the marker is left
   behind (delete one written earlier by this skill; never touch a file without the marker). Main session and every subagent
   get the rules from the hook.
 - `rules-file` (rules file + hook): copy `${CLAUDE_PLUGIN_ROOT}/hooks/rules-file.md` verbatim to
   `~/.claude/rules/oh-my-fable.md` (project scope: `./.claude/rules/oh-my-fable.md`). It starts with the marker
-  `<!-- oh-my-fable:rules v3` which tells the hook to add only the unattended paragraphs per session. Claude Code
+  `<!-- oh-my-fable:rules v4` which tells the hook to add only what depends on the session (block E for its mode, the unattended paragraphs). Claude Code
   loads `rules/*.md` for the main session and for subagents and teams, so CLAUDE.md is not edited. Keep
   `"delivery": "hook"` in the config. If the write is refused (auto permission mode may block instruction files),
   say so in one line: the hook then carries everything for the main session, and the user can create the file by
   hand from the shown path. When the plugin ships a newer file, the hook says so at session start; `/fable-setup refresh` updates the copy.
-- `claude-md`: insert the section between `<!-- oh-my-fable:start v3 -->` and `<!-- oh-my-fable:end -->`, or replace
+- `claude-md`: insert the section between `<!-- oh-my-fable:start v4 -->` and `<!-- oh-my-fable:end -->`, or replace
   an existing one that starts with `<!-- oh-my-fable:start v` (any version), in the chosen CLAUDE.md with the Edit tool; touch nothing else.
-  When the section also holds the unattended paragraphs, write the marker as `<!-- oh-my-fable:start v3 u2 -->`: take
+  When the section also holds the unattended paragraphs, write the marker as `<!-- oh-my-fable:start v4 u3 -->`: take
   the two numbers from the `oh-my-fable:static vN uM` marker at the top of `hooks/rules-file-unattended.md`. The hook
   compares these numbers with its own and tells the user at session start when the section is older. Set `"delivery": "claude-md"`. If refused, do not retry
   with another tool: say it needs a session outside auto mode, keep `hook`, and show the section for manual paste.
@@ -103,8 +105,9 @@ anti-formatting rules ("no bullets", "no headers"), "ask before every step". Sam
 
 ## Step 5 · Verify and close
 Hook: run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"` with `CLAUDE_PROJECT_DIR` set and confirm the
-last line starts with `(oh-my-fable` and names the expected rules source (`--status` prints the same as a key list). Rules file + hook: confirm the file exists with the marker and the hook prints only the mode line (or the
-unattended paragraphs, or block N when the session is at `xhigh`/`max`). CLAUDE.md: confirm the markers appear exactly once and the hook prints nothing. Then close with exactly this, translated:
+last line starts with `(oh-my-fable` and names the expected rules source (`--status` prints the same as a key list). Rules file + hook: confirm the file exists with the marker and the hook prints only block E for the mode and the
+status line (plus the unattended paragraphs in a background or unattended session, and block N when the session is at
+`xhigh`/`max`). CLAUDE.md: confirm the markers appear exactly once and the hook prints nothing. Then close with exactly this, translated:
 
 > Done. Rules: <delivery>, mode: <mode>, effort: <effort and effort_source from --status>. They apply automatically from the next Claude Code
 > session. To use them in this session right now: if the plugin was installed in this session, type
