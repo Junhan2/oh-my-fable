@@ -71,7 +71,7 @@ Fable 5.2 更严格地按提示词的字面执行：审批规则和积累下来�
 
 模块 A 的第一段（"用户没有在看"）、模块 M（"不要只汇报进度就停下"）和模块 O（"普通障碍设法解决，刻意设置的阻拦不要碰"）只在无头、SDK 和后台会话中自动加入，终端和 IDE 中省略；`/fable-setup unattended` 可固定开启。在后台会话中，插件把"用户没有在看"这一句换成自己写的句子：用户可能会回来查看，也可能长时间不在，所以提问会让工作停下来等待。模块 E（进度汇报）也随模式调整：交互式用全文，后台用指南的另一句（"Every few tool calls, give the user a one-line update on where things stand."）加结尾总结，无人值守只用结尾总结。Fable 5.2 指南说这段文字应用在有人直接参与的地方，并记录输出 token 约增加 20%。
 
-模块 N 只在会话处于 `xhigh` 或 `max` effort 时加入：会话开始时、`/clear` 之后（这时拿不到模型信息，改从用户设置读取模型），切换模型后达到该档位时（已经加入的段落会保留），以及中途用 `/effort` 调高或开始时无法得知档位时，在该档位第一次使用工具时（每段上下文一次）。
+模块 N 只在会话处于 `xhigh` 或 `max` effort 时加入：会话开始时、`/clear` 之后（这时拿不到模型信息，改从用户设置读取模型），以及中途切换模型或用 `/effort` 调高、或开始时无法得知档位时，在该档位第一次使用工具时（每段上下文一次）。
 
 在 `claude -p` 下钩子拿不到模型信息，只看 `CLAUDE_CODE_EFFORT_LEVEL`。钩子注入的每一部分都以一句陈述事实的引导语开头（例如 "This session was started headless (entrypoint sdk-cli); the user's standing rules for such sessions follow."），因为 Claude Code 的钩子文档要求钩子文本写成事实陈述，而不是系统命令。
 

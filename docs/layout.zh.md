@@ -10,9 +10,9 @@ oh-my-fable/
 │   ├── plugin.json            插件清单
 │   └── marketplace.json       把本仓库注册为市场
 ├── hooks/
-│   ├── hooks.json             注册 SessionStart、SubagentStart、PostModelSwitch、PostToolUse 钩子，并接入请求卡片 mod
+│   ├── hooks.json             注册 SessionStart、SubagentStart、PostToolUse 钩子，并接入请求卡片 mod
 │   ├── card/                  请求卡片 mod（register.tsx：绘制卡片 · parse.ts：读取改写后请求的代码块）
-│   ├── session-start.sh       钩子本体（会话开始：有规则文件时只追加按模式的模块 E 和无人值守段落，否则全部 · 子代理：精简版 · 切换模型和工具调用之后：模块 N · --status）
+│   ├── session-start.sh       钩子本体（会话开始：有规则文件时只追加按模式的模块 E 和无人值守段落，否则全部 · 子代理：精简版 · 工具调用之后：模块 N · --status）
 │   ├── always-on.md           模块原文（英文）
 │   ├── rules-file.md          /fable-setup 复制到 ~/.claude/rules/oh-my-fable.md 的基础规则（不含模块 E，由钩子按模式追加）
 │   ├── rules-file-unattended.md 无插件的纯无头环境用静态规则（含三个无人值守段落）

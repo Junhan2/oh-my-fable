@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# oh-my-fable hook. Four events, one script:
+# oh-my-fable hook. Three events, one script:
 #   SessionStart    · the always-on working rules for the main session (plus a one-line status for the user)
 #   SubagentStart   · a short version of the rules for subagents spawned with the Agent tool (forks skipped), also
 #                     sent at the SessionStart a subagent runs after it compacts
-#   PostModelSwitch · block N when a mid-session model switch moves the session to xhigh or max effort
 #   PostToolUse     · (--post-tool-use) block N once per context when the live effort is xhigh or max and nothing
-#                     added it yet: /effort raised mid-session, or the level was unknown at session start
+#                     added it yet: /effort or the model changed mid-session, or the level was unknown at session start
 #   --status      · print what is in effect (used by /fable-status); writes nothing
 # For the user (never Claude's context), on a new session: the status line (plugin option status_line, on by default),
 # one welcome line on the first session after install, one line saying what changed on the first session after an
@@ -213,6 +212,9 @@ P2=$'\n\n'
 # block N with a one-line lead-in: $1 states the level and where it comes from
 high_paragraph() { printf '%s' "$1; the user's standing rule for that level follows.$P2$(cat "$HERE/effort-high.md")"; }
 n_mark() { { mkdir -p "${NMARK%/*}" && : > "$NMARK"; } 2>/dev/null; }   # needs OURS and SID; fails when it cannot write
+# The same, but it also fails when the marker is already there (noclobber creates the file or fails, in one step):
+# parallel tool calls run their PostToolUse hooks at the same time, and only one of them may add N.
+n_claim() { mkdir -p "${NMARK%/*}" 2>/dev/null && ( set -C; : > "$NMARK" ) 2>/dev/null; }
 if [ "$STATUS" = true ] || [ -z "$EVENT" ] || [ "$EVENT" = SessionStart ]; then
   MODEL="$(canon "$(jget model)")"
   if [ -z "$MODEL" ] && [ "$EVENT" = SessionStart ] && [ "$SOURCE" != startup ]; then
@@ -281,26 +283,15 @@ if [ "$SUBAGENT" = true ]; then
   exit 0
 fi
 
-# ---------- PostModelSwitch ----------
-# The session's model changed (2.1.251+; hooks doc). Add block N when the new model runs at xhigh or max. A paragraph
-# injected earlier cannot be taken back, and a switch between two such models repeats it, which is harmless. A resume
-# restores the model and replays the earlier context, so it adds nothing.
-if [ "$EVENT" = PostModelSwitch ]; then
-  case "$STATE" in rules-file|hook-only) ;; *) exit 0;; esac
-  [ "$SOURCE" = resume ] && exit 0
-  MODEL="$(canon "$(jget to_model)")"; resolve_effort
-  [ "$HIGH_EFFORT" = true ] || exit 0
-  [ "$OURS" = true ] && [ -n "$SID" ] && n_mark
-  printf '{"hookSpecificOutput":{"hookEventName":"PostModelSwitch","additionalContext":"%s"}}\n' "$(high_paragraph "This session runs at $EFFORT effort ($SRC)" | jesc)"
-  exit 0
-fi
-
 # ---------- PostToolUse (--post-tool-use) ----------
-# Reached only at xhigh or max, outside subagents, while this context holds no N (checks at the top). Same states as
-# PostModelSwitch. The marker is written first: when it cannot be written, nothing is added.
+# Reached only at xhigh or max, outside subagents, while this context holds no N (checks at the top), and only where
+# the hook delivers rules. The marker is claimed first: when it cannot be written, or another hook of the same batch
+# of tool calls already has it, nothing is added. This also covers a model switch: up to 2.9.0's first draft a
+# PostModelSwitch hook guessed the new model's level from the settings file, which named xhigh in a session that ran
+# at max (seen 2026-12-11); the live level at the next tool call is exact.
 if [ "$POST_TOOL" = true ]; then
   case "$STATE" in rules-file|hook-only) ;; *) exit 0;; esac
-  n_mark || exit 0
+  n_claim || exit 0
   printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "$(high_paragraph "Effort for this session is now $LIVE" | jesc)"
   exit 0
 fi
@@ -383,8 +374,7 @@ if [ "$SOURCE" = startup ] && [ "$OURS" = true ] && [ -n "$VERSION" ]; then
   if [ "$SEEN" != "$VERSION" ]; then
     NEWS="$(grep "^$VERSION: " "$HERE/whats-new.txt" 2>/dev/null | head -1 | sed 's/^[0-9.]*: //')"
     if [ -z "$SEEN" ]; then ONCE="oh-my-fable is on: the working rules load by themselves. Put /fable before a vague request to sharpen it; /fable-status shows what is in effect."
-    else ONCE="oh-my-fable updated from $SEEN to $VERSION."; fi
-    [ -n "$NEWS" ] && ONCE="$ONCE New in $VERSION: $NEWS"
+    else ONCE="oh-my-fable updated from $SEEN to $VERSION."; [ -n "$NEWS" ] && ONCE="$ONCE New in $VERSION: $NEWS"; fi
     { mkdir -p "$CLAUDE_PLUGIN_DATA" && printf '%s\n' "$VERSION" > "$CLAUDE_PLUGIN_DATA/last-version"; } 2>/dev/null || ONCE=""
   fi
 fi

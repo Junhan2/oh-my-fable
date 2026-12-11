@@ -10,9 +10,9 @@ oh-my-fable/
 │   ├── plugin.json            플러그인 매니페스트
 │   └── marketplace.json       이 저장소를 마켓플레이스로 등록
 ├── hooks/
-│   ├── hooks.json             SessionStart · SubagentStart · PostModelSwitch · PostToolUse 훅 등록, 요청 카드 mod 연결
+│   ├── hooks.json             SessionStart · SubagentStart · PostToolUse 훅 등록, 요청 카드 mod 연결
 │   ├── card/                  요청 카드 mod (register.tsx: 카드 그리기 · parse.ts: 개선된 요청 블록 읽기)
-│   ├── session-start.sh       훅 본체 (세션 시작: 규칙 파일이 있으면 모드별 블록 E와 무인 문단만, 없으면 전체 · 서브에이전트: 짧은 판 · 모델 전환과 도구 호출 뒤: 블록 N · --status)
+│   ├── session-start.sh       훅 본체 (세션 시작: 규칙 파일이 있으면 모드별 블록 E와 무인 문단만, 없으면 전체 · 서브에이전트: 짧은 판 · 도구 호출 뒤: 블록 N · --status)
 │   ├── subagent.md            서브에이전트에 넣는 짧은 판
 │   ├── always-on.md           블록 원문 (영어)
 │   ├── rules-file.md          /fable-setup이 ~/.claude/rules/oh-my-fable.md 로 복사하는 기본 규칙 (블록 E는 빼고, 훅이 모드별로 더함)

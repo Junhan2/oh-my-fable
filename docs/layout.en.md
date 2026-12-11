@@ -10,9 +10,9 @@ oh-my-fable/
 │   ├── plugin.json            plugin manifest
 │   └── marketplace.json       registers this repo as a marketplace
 ├── hooks/
-│   ├── hooks.json             registers the SessionStart, SubagentStart, PostModelSwitch and PostToolUse hooks and the request card mod
+│   ├── hooks.json             registers the SessionStart, SubagentStart and PostToolUse hooks and the request card mod
 │   ├── card/                  the request card mod (register.tsx draws the card · parse.ts reads the improved request block)
-│   ├── session-start.sh       the hook (session start: block E for the mode and the unattended paragraphs only when a rules file exists, else everything · subagents: short version · model switch and after a tool call: block N · --status)
+│   ├── session-start.sh       the hook (session start: block E for the mode and the unattended paragraphs only when a rules file exists, else everything · subagents: short version · after a tool call: block N · --status)
 │   ├── always-on.md           block text (English)
 │   ├── rules-file.md          base rules /fable-setup copies to ~/.claude/rules/oh-my-fable.md (without block E, which the hook adds per mode)
 │   ├── rules-file-unattended.md static rules (with the three unattended paragraphs) for headless-only environments without the plugin

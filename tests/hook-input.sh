@@ -19,13 +19,14 @@ run() {
   printf '%s' "$input" | env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" CLAUDE_PROJECT_DIR="$TMP/proj" \
     CLAUDE_PLUGIN_DATA="$TMP/data-oh-my-fable" "$@" bash "$ROOT/hooks/session-start.sh"
 }
-# expect LABEL OUTPUT has|lacks TEXT, or expect LABEL OUTPUT empty
+# expect LABEL OUTPUT has|lacks|is TEXT, or expect LABEL OUTPUT empty
 expect() {
   local ok=false
   case "$3" in
     empty) [ -z "$2" ] && ok=true;;
     has) case "$2" in *"$4"*) ok=true;; esac;;
     lacks) case "$2" in *"$4"*) ;; *) ok=true;; esac;;
+    is) [ "$2" = "$4" ] && ok=true;;
   esac
   if [ "$ok" = true ]; then pass=$((pass+1)); printf 'ok    %s\n' "$1"
   else fail=$((fail+1)); printf 'FAIL  %s (%s %s)\n      got: %.300s\n' "$1" "$3" "${4:-}" "$2"; fi
@@ -99,6 +100,17 @@ out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "rules file v3, background: no second block E" "$out" lacks "$E_RECAP"
 expect "rules file v3: the notice to refresh it" "$out" has "Run /fable-setup refresh"
 
+# ---- the one-time line for the user: a welcome on a first install, the news only after an update
+setup hook-only
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "first install: the welcome line" "$out" has "oh-my-fable is on"
+expect "first install: no update news" "$out" lacks "New in"
+setup hook-only
+mkdir -p "$TMP/data-oh-my-fable" && echo 2.8.0 > "$TMP/data-oh-my-fable/last-version"
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "after an update: says so, with the news" "$out" has "updated from 2.8.0 to"
+expect "after an update: the news line" "$out" has "New in"
+
 # ---- effort raised mid-session: block N once per context, through PostToolUse
 N_NOW="Effort for this session is now"
 runp() {   # like run, with the --post-tool-use argument the PostToolUse hook passes
@@ -130,6 +142,13 @@ expect "after SessionStart added N, PostToolUse adds no second copy" "$out" empt
 run '{"hook_event_name":"SessionStart","source":"compact","session_id":"s5"}' CLAUDE_CODE_EFFORT_LEVEL=medium >/dev/null
 out="$(runp '{"hook_event_name":"PostToolUse","session_id":"s5"}' CLAUDE_EFFORT=max)"
 expect "after a compaction without N, PostToolUse adds it again" "$out" has "$N_NOW max"
+# parallel tool calls run PostToolUse hooks at the same time: only one of them may add N
+setup hook-only
+for i in 1 2 3 4 5 6 7 8; do
+  runp '{"hook_event_name":"PostToolUse","session_id":"s6","tool_name":"Read"}' CLAUDE_EFFORT=max > "$TMP/par.$i" &
+done
+wait
+expect "eight parallel tool calls add block N once" "$(cat "$TMP"/par.* | grep -c "$N_NOW")" is 1
 setup hook-only
 printf '# my own rules\n' > "$TMP/cfg/rules/oh-my-fable.md"
 out="$(runp "$TOOL" CLAUDE_EFFORT=max)"
