@@ -56,7 +56,7 @@ claude plugin install oh-my-fable@oh-my-fable
 - **环境要求** · Claude Code 2.1.258 及以上。Windows 需要 Git for Windows（Git Bash）。
 - **更新** · `claude plugin update oh-my-fable@oh-my-fable`，然后开新会话。改动内容见 [CHANGELOG.md](CHANGELOG.md)。
 - **卸载** · 先运行 `/fable-setup remove`，再运行 `claude plugin uninstall oh-my-fable@oh-my-fable`。
-- **其他环境** · 终端、桌面应用、IDE、`claude -p` 和 Agent SDK 只需安装。CI、Cowork、云端会话请看[按环境](docs/setup.zh.md#按环境)。
+- **其他环境** · 终端、桌面应用、IDE、后台会话、`claude -p` 和 Agent SDK 只需安装。CI、Cowork、云端会话请看[按环境](docs/setup.zh.md#按环境)。
 
 ## 用法
 
@@ -77,7 +77,7 @@ claude plugin install oh-my-fable@oh-my-fable
 
 ## 自动完成的事
 
-- **常驻规则** · 每次会话开始时按英文原文注入官方指南的规则：自主执行、范围限制、按要求交付、局部编辑、进度汇报、排版、批量工具调用。
+- **常驻规则** · 每次会话开始时按英文原文注入官方指南的规则：自主执行、范围限制、按要求交付、局部编辑、进度汇报、排版。
 - **无人值守会话** · 在 `claude -p`、Agent SDK、代理框架中打开时识别为无人值守，只在那时追加无人值守段落。混用也无需切换。
 - **子代理** · 用 Agent 工具启动的子代理会收到精简版规则。
 - **请求卡片** · 把 `/fable` 展示的请求在对话中画成卡片（终端需 Claude Code 2.1.287 或更新，桌面应用同样支持）。

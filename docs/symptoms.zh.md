@@ -19,7 +19,7 @@
 | 文字密集 | `Please remove all mannered prose.` |
 | 该有列表的地方没有 | 把禁止排版规则换成模块 I |
 | 总结中原文未标注引用 | 模块 J 示例 |
-| 普通代码请求被拒绝 | 改问"有没有 bug？"；冷门语言附文档链接 |
+| 普通代码请求被拒绝 | Fable 5.1 上改问"有没有 bug？"；冷门语言附文档链接 |
 
 模块原文：[`skills/fable/references/prompt-blocks.md`](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md)
 

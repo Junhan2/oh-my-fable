@@ -1,0 +1,16 @@
+## Calibrate effort
+## Finish the whole task
+# Finishing work
+### Approvals
+## Say who owns the code
+## Keep users informed during long turns
+### Modify your harness
+### Signal intent
+### Update system prompt instructions
+## Set expectations for subagents
+## Keep caution from piling up
+## Review prompts and harnesses designed for earlier models
+## Make reports easy to follow
+# Communicating clearly
+## Safeguard refusals
+## Where to start

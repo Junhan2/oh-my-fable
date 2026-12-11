@@ -19,7 +19,7 @@
 | 문장이 빽빽함 | `Please remove all mannered prose.` |
 | 목록이 있어야 할 곳에 없음 | 서식 금지 규칙을 블록 I로 교체 |
 | 요약에 원문이 인용 표시 없이 섞임 | 블록 J 예시 |
-| 평범한 코드 요청이 거절됨 | "버그 있나요?"로 묻기, 생소한 언어는 문서 링크 |
+| 평범한 코드 요청이 거절됨 | Fable 5.1이면 "버그 있나요?"로 묻기, 생소한 언어는 문서 링크 |
 
 블록 원문 전체: [`skills/fable/references/prompt-blocks.md`](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md)
 

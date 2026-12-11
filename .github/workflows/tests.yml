@@ -1,0 +1,49 @@
+# Runs the hook's tests where users run the plugin: Linux, macOS (bash 3.2) and Windows (Git Bash).
+# The guide check also runs here, on Linux only and without failing the run: a guide that changed upstream should not
+# block an unrelated pull request, and the weekly workflow (guide-drift.yml) reports it.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  hook:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Hook on fake inputs
+        run: bash tests/hook-input.sh
+
+      - name: Size of the injected text
+        run: bash tests/context-size.sh
+
+      - name: Time the hook takes (information only)
+        run: |
+          bash --version | head -1
+          tool='{"hook_event_name":"PostToolUse","session_id":"t1","tool_name":"Bash"}'
+          start='{"hook_event_name":"SessionStart","source":"startup","session_id":"t1"}'
+          TIMEFORMAT='50 tool calls below xhigh: %R s'
+          time (for i in $(seq 50); do printf '%s' "$tool" | CLAUDE_EFFORT=medium bash hooks/session-start.sh --post-tool-use; done)
+          TIMEFORMAT='20 session starts: %R s'
+          time (for i in $(seq 20); do printf '%s' "$start" | CLAUDE_CONFIG_DIR="$RUNNER_TEMP/none" bash hooks/session-start.sh > /dev/null; done)
+
+  guide-text:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Quoted guide text against the live guides
+        run: bash tests/guide-drift.sh

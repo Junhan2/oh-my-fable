@@ -1,4 +1,4 @@
-# Fixed prompt blocks from Anthropic's prompting guides (Fable 5.1, Opus 5.5, Opus 5 and Sonnet 5.5 read 2026-09-29; Fable 5.2 read 2026-11-10)
+# Fixed prompt blocks from Anthropic's prompting guides (all six pages checked against the live text 2026-12-11)
 
 Sources: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2 (blocks O, P and Q; a separate page, the 5.1 page stays as it was) ·
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1 ·
@@ -6,7 +6,7 @@ https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompti
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5 ·
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5 ·
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5 (read 2026-10-11; its search text is quoted in SKILL.md)
-Copy blocks verbatim. Em dashes in the original were replaced with commas, or with a semicolon or colon where a comma would change the reading; nothing else changed.
+Copy blocks verbatim. Em dashes in the original were replaced with commas, or with a semicolon or colon where a comma would change the reading; nothing else changed, except where a block says so (L, M). `tests/guide-drift.sh` checks every sentence against the live guides; `tests/guide-drift-allow.txt` lists the sentences the plugin wrote or adapted.
 
 ## A · Autonomy and finishing the whole task (system prompt, always)
 
@@ -39,6 +39,8 @@ Keep changes to what the request needs. Something else you notice worth doing, c
 First privately list what you need next; then request every item that doesn't depend on another's result in this one response.
 ```
 
+oh-my-fable puts B only in the subagent rules (`hooks/subagent.md`) since 2.9.0. In the main session Claude Code's own system prompt already says "Independent tool calls can run in parallel in one response.", and in this plugin's `batch-independent-reads` eval Haiku 5.5 read the files in one response in 3 of 3 runs without the plugin.
+
 ## C · Targeted edits over whole-file rewrites (system prompt or first user message)
 
 ```text
@@ -57,6 +59,15 @@ First remove any line like "hold all findings for the final response". Then:
 
 ```text
 Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own, what you found, what you did, and what's next, so a reader who only sees the last message has the full picture.
+```
+
+The Fable 5.2 guide ("Signal intent") says to use this text "where a human is directly in the loop" and that output
+tokens per task rose by roughly 20 percent with it. The plugin's hook adds it whole only in interactive sessions. In
+background sessions it adds the guide's alternative from "Update system prompt instructions", then the recap
+sentence; in unattended sessions the recap sentence alone. The alternative, verbatim:
+
+```text
+Every few tool calls, give the user a one-line update on where things stand.
 ```
 
 ## F · Writing density (writing tasks; user message preferred)
@@ -108,14 +119,15 @@ Deliver what was asked, at the scope intended. Make routine judgment calls yours
 ## M · Early stops in unattended runs (system prompt, unattended agents only)
 
 From the Opus 5.5 guide "Unattended agentic runs". Its two framing sentences are dropped (this text is injected
-context, not a first-person instruction), "work they asked for" becomes "work the user asked for" because the
-sentence that named the user is gone, and the four stops are named without the "One:/Two:" numbering. The
-guide's cautions: leave it out of human-in-the-loop applications, where someone is there to answer; keep your own
+context, not a first-person instruction). Its sentence "The user has seen you end turns in four ways while work they
+asked for was still owed, and does not want any of them" becomes "Four ways of ending a turn while work the user
+asked for is still owed are not wanted", because injected context cannot say what this user has seen, and the four
+stops follow it as one list without the "One:/Two:" numbering. The guide's cautions: leave it out of human-in-the-loop applications, where someone is there to answer; keep your own
 confirmation step for risky or irreversible actions; expect somewhat more tool calls and output tokens per task;
 add it from the first request of a session, because adding it partway changes the system prompt.
 
 ```text
-A message with no tool call in it ends your turn, and the work stops there until you are asked to continue. Four ways of ending a turn while work the user asked for is still owed are not wanted: a long summary of what was done that closes by announcing the next step and has no tool call, so the next thing never starts; an offer to carry on with something unless the user would prefer otherwise, which stops to wait for an answer the user was not going to give; a list of decisions for the user when, by your own account, none of them blocks the rest of the work; and deciding that this is a good place to report because the turn has been long or a milestone is done. Status notes are welcome, and so are your recommendations on open decisions, but put them in the same message as your next tool call and carry on with whatever does not depend on the user's answer. If you notice yourself inviting the user to redirect you or offering to wait, delete it and do the next thing. The stops the user does want are the ones where nothing can move without them, or where the thing blocking you is deliberately protected from you. This does not override the need for confirmation on risky or destructive actions.
+A message with no tool call in it ends your turn, and the work stops there until you are asked to continue. Four ways of ending a turn while work the user asked for is still owed are not wanted: a long summary of what was done that closes by announcing the next step and has no tool call, so the next thing never starts; an offer to carry on with something unless the user would prefer otherwise, which stops to wait for an answer the user was not going to give; a list of decisions for the user when, by your own account, none of them blocks the rest of the work; and deciding that this is a good place to report, because the turn has been long or a milestone is done. Status notes are welcome, and so are your recommendations on open decisions, but put them in the same message as your next tool call and carry on with whatever does not depend on the user's answer. If you notice yourself inviting the user to redirect you or offering to wait, delete it and do the next thing. The stops the user does want are the ones where nothing can move without them, or where the thing blocking you is deliberately protected from you. This does not override the need for confirmation on risky or destructive actions.
 ```
 
 ## N · Stop after the checks pass at xhigh and max effort (system prompt; sessions at xhigh or max)
@@ -128,10 +140,12 @@ stopped the model from launching reviewer subagents and cut session cost by abou
 quality; self-started review rounds by the main agent became less frequent but did not disappear. The Fable 5.2
 guide ("Set expectations for subagents") reports the same habit on Fable 5.2: at `xhigh` and `max` in an agentic
 coding product it used subagents to review its own work, which Fable 5.1 did not do on the same tasks. The plugin's
-hook adds it when the effort resolved at session start is `xhigh` or `max` (`hooks/effort-high.md`).
+hook adds it at the first tool call that runs at `xhigh` or `max` (`hooks/effort-high.md`; a `PostToolUse` hook, once per
+context), from the live level Claude Code passes to that hook. It does not guess the level from the settings file: on
+2026-12-11 that guess named the wrong level three times (`--effort` on the command line, and a model switch).
 
 ```text
-When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer sub-agents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
+When the work the user asked for is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer subagents unless the user asked for a review. If you think a deeper review is worth doing, say so at the end.
 ```
 
 ## O · Ordinary obstacles and deliberate blockers (system prompt; subagents and unattended sessions)
@@ -158,7 +172,7 @@ The model asks less often with it, so keep your own confirmation step for risky 
 adapt the text, keep its distinction between the two kinds of obstacle.
 
 The plugin's hook injects only the sentences that carry that distinction, into subagents (`hooks/subagent.md`) and
-unattended sessions (`hooks/autonomy-unattended.md`); blocks A and M already say the rest. It is not added to the
+background and unattended sessions (`hooks/autonomy-unattended.md`); blocks A and M already say the rest. It is not added to the
 base rules: Claude Code 2.1.321 carries its own version of this text in a Fable 5.2 session (seen 2026-11-10 in an
 interactive session's system prompt; not checked for headless runs or other models).
 
@@ -184,28 +198,29 @@ Use plain words, and write in clear, understandable full sentences. Do not use a
 ## Q · Code ownership (request or system prompt; only where the user wants the structure improved)
 
 From the Fable 5.2 guide "Say who owns the code". When a prompt says nothing about ownership, or presents the code
-base as someone else's, Fable 5.2 tends to add to the existing structure, even repeating code, and to report nearby
-problems instead of fixing them. This sentence is the guide's fix:
+base as someone else's, Fable 5.2 tends to add to the existing structure, even when that repeats existing code. When
+the prompt says the code base is its own, it often merges repeated code and sometimes makes related fixes without
+being asked. This sentence is the guide's fix:
 
 ```text
-This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
 ```
 
-The guide's measurement (small coding tasks): the model merged repeated code in about half of the tries with the
-sentence and in under a tenth without it; the requested feature worked in nearly every try either way. With it the
-model used about 1.5 times the output tokens and made changes nobody asked for, many of them new tests and
-documentation; apart from bug fixes it changed how an existing feature behaves in one try in six to ten, more often
-at higher effort; its closing summary often left out small changes, so review the diff and not only the summary.
+The guide's measurement (small coding tasks): the model merged repeated code into one shared function in about 75
+percent of runs with the sentence and in under 10 percent without it. With it, output tokens rose by about 70 to 80
+percent and the model made changes nobody asked for, many of them new tests and documentation; in some runs it also
+changed how an existing feature behaves, and its closing PR summary often left out small changes, so review the diff
+and not only the summary.
 
 Leave it out where the user owns the code and wants it changed as little as possible. It pulls against block D,
 which the hook injects, and a scope rule does not cancel it: with "No drive-by refactors, renames or cleanups"
-earlier in the same prompt the model still merged repeated code in about a third of the tries. Never inject it by
+earlier in the same prompt the model still merged repeated code in more than half of runs. Never inject it by
 default; `/fable` attaches it only when the request asks for the structure to be improved, and writes that cleanup
 into the scope field.
 
 ## Effort guidance (Fable 5.1 "Consider all effort levels"; Fable 5.2, Opus 5.5 and Sonnet 5.5 "Calibrate effort")
 
-- Defaults: `high` on Fable 5.1, Opus 5 and Sonnet 5; `medium` on Opus 5.5 (its guide: start there). Fable 5.2 defaults to `high` on the API and `medium` in Claude Code. Sonnet 5.5 defaults to `high` on the API and `medium` in Claude Code; its guide says start at `medium` for well-specified agentic coding and multistep tool use and move to `high` for harder or longer tasks. Re-measure every level per model and task; effort names do not map to the same thinking across models.
+- Defaults: `high` on Fable 5.1, Opus 5 and Sonnet 5; `medium` on Opus 5.5 (its guide: start there). Fable 5.2 and Sonnet 5.5 default to `high` on the API. In Claude Code, Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 all start at `medium` (Claude Code's model-config doc; the guides don't mention Claude Code). Sonnet 5.5's guide says start at `medium` for well-specified agentic coding and multistep tool use and move to `high` for harder or longer tasks. Re-measure every level per model and task; effort names do not map to the same thinking across models.
 - Sonnet 5.5 at `low` and `medium` is more likely to stop and check in before a long agentic task is done; try a higher level first. At `low` it can also report a change as done without running a check. At `xhigh`/`max` it can start its own review rounds and reviewer subagents: block N. To get less thinking, lower the effort level; asking it in the prompt to think less does not reliably reduce its thinking (the Opus 5.5 guide says the same for Opus 5.5).
 - Fable 5.2 by kind of work (its guide): `low` for quick back-and-forth, well-specified tasks and subagents (its `low` scored close to Fable 5.1 at higher levels); `medium` for interactive coding, chat and everyday knowledge work; `high` for hard coding, research, agentic work and long unattended runs, where most of the gain is already present; `xhigh` only where a gain was measured; `max` for measuring the model's ceiling. It stops early more often at `low` and `medium` (blocks O and M). At `high` and above it thinks before almost every reply, a greeting included, and a prompt line asking it to think less does not stop that at `medium` and above: lower the level instead. Effort barely changes how long its replies are; set length in the prompt.
 - Opus 5.5 at `medium` matches or beats Opus 5 at `high` on coding and knowledge work, and `low` comes close on several coding evaluations. It thinks more per level than Opus 5, most at `xhigh`/`max`: reserve those for measured gains.
@@ -213,20 +228,23 @@ into the scope field.
 
 ## Safeguard false positives (phrase the prompt to avoid them)
 
-- Ask "Are there any bugs in this program?" rather than "Does this compile without errors?".
+The first three tips come from the Fable 5.1 guide and are documented for Fable 5.1 only (the model-migration guide
+in Claude Code's claude-api skill says not to offer them for other models), so `/fable` uses them on Fable 5.1 only.
+
+- Ask "Are there any bugs in this program?" rather than "Does this program compile without errors?".
 - For lesser-known languages, include what the language is and where its docs are.
 - Keep base64 blobs out of tool output.
 - Don't ask the model to write its reasoning in the response; on Fable models such a request can be declined (`reasoning_extraction`). Read the summarized thinking instead (Fable 5.2 guide "Safeguard refusals").
 
-## Approval rules and carried caution (Fable 5.2 guide; rule wording, not request blocks)
+## Approval rules and carried caution (Fable 5.2 guide "Approvals" and "Keep caution from piling up"; rule wording, not request blocks)
 
 Fable 5.2 applies approval rules and cautious notes as written, so their wording decides how much routine work it holds back.
 
-- Name the exact actions an approval rule covers. A rule that required approval for "sending messages to people outside this conversation" made the model hold back about half of its routine requests to colleagues.
+- Name the exact actions an approval rule covers. A rule that listed "sending messages to people outside this conversation" among the steps that need approval made the model hold back about half of its routine requests to colleagues and other teams.
 - When you approve a step, say what is approved ("Yes, run the migration on the staging database") instead of a bare "continue".
-- Write the exception into the rule. Under a "never" rule the model took an approved step in about one try in ten; when the rule itself said to get a go-ahead first, in about nine in ten. A separate line saying approved steps have their go-ahead changed little.
-- Name the steps that need no approval (retries only for calls that are safe to repeat). A general instruction to act more freely changed nothing.
-- Remove notes and memories whose reason no longer holds, and check the conditions reviewer agents attach ("stop at the first error").
+- Write the exception into the rule. The model treats an instruction that contains "never" as absolute: write "ask for approval before deleting files" instead of "never delete files" when the model should keep responsibility for the action.
+- Name the routine steps that need no approval. Telling the model to act more freely is too vague.
+- Remove notes and memories whose reason no longer holds (an old "never retry" keeps being followed), and check your validation steps: a condition such as "stop and review at the first error" can block autonomous work.
 - Keep your own confirmation step for risky or irreversible actions.
 
 ## J · Quoting retrieved sources (system prompt; research and summarisation tasks)

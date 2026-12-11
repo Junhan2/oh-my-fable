@@ -1,0 +1,17 @@
+## Consider all effort levels
+## Ask for user-facing progress updates
+## Batch independent tool calls in agent loops
+## Keep the conversation history append-only
+## Writing density
+## Formatting in chat
+## Quoting retrieved sources
+## Finish the whole task
+# Delivering work
+## Tell the model what to preserve in compaction summaries
+## Keep changes and tests to what the task asks for
+## Search triggering at low effort
+## Reduce safeguard false positives
+## Prefer targeted edits over whole-file rewrites
+## Leave room for long outputs at xhigh and max effort
+## Let the lead agent keep working while subagents run
+## Give vision work tools to crop and zoom

@@ -13,7 +13,7 @@ be opened before the block is printed.
 
 This skill handles the **per-request layer** only: the four fields every request needs, plus the guide
 blocks that depend on the request. The always-on rules (autonomy, scope limits, scope of the deliverable,
-targeted edits, progress updates, formatting, batching, and early stops in unattended sessions) are injected by this plugin's SessionStart hook, so never repeat them here.
+targeted edits, progress updates, formatting, and early stops in background and unattended sessions) are injected by this plugin's SessionStart hook, so never repeat them here.
 
 ## Mode
 - **Default: rewrite, show, then execute in the same turn.** Do not stop after showing the prompt.
@@ -54,15 +54,16 @@ Write task-specific parts (goal, context, scope, done) in the user's language so
    or `max` → add block **G**.
 6. **Conditional blocks** · Assessment → the "report findings, don't fix" sentence. Research/summary →
    the line `+ block J` (J is too long for the block; follow it while you write the answer). Research on Sonnet 5.5 (any effort) → instead of block **H**, its guide's own
-   search line, verbatim: `Use the search tool to check specifics that may have changed since your training, such as what is allowed, required or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.` Research on Haiku 5.5 (any effort) → instead of block **H**, its guide's own search text, verbatim: `Your training data ends well before today's date. Records, office holders, prices, versions, rules and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.` Writing → block **F** (short form). Code task → phrase checks as
-   "Are there any bugs?" not "Does it compile?" (safeguard false positives). A final report or handoff that someone
+   search line, verbatim: `Use the search tool to check specifics that may have changed since your training, such as what is allowed, required, or charged, even when you feel confident. For researched work such as a report or a comparison, gather current sources rather than writing from your training knowledge.` Research on Haiku 5.5 (any effort) → instead of block **H**, its guide's own search text, verbatim: `Your training data ends well before today's date. Records, office holders, prices, versions, rules, and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts that can't change need no search. When the answer depends on where the user is, put the user's country or region in the search query.` Writing → block **F** (short form). Code task on Fable 5.1 → phrase checks
+   as "Are there any bugs?" not "Does it compile?" (safeguard false positives; documented for Fable 5.1 only). A final report or handoff that someone
    who did not watch the work will read (an investigation, an audit, a long multi-step change) → the line
    `+ block P`. The user says the code is yours to shape, or asks you to restructure or clean up a codebase you will
    keep building on → block **Q**, with that cleanup written into the scope field; never when the request asks for
    minimal changes or the code is someone else's (Q pulls against the always-on scope rule, block D).
 
-**Never attach blocks A, B, C, D, E, I, L, M, N, or O.** They are already active through the plugin hook (N only at
-`xhigh`/`max`, where the hook adds it; M and O only where the hook adds them). The improved
+**Never attach blocks A, B, C, D, E, I, L, M, N, or O.** They are the always-on layer, which the plugin's hook, a rules
+file or a CLAUDE.md section delivers (N only at `xhigh`/`max`; M and O only where the hook adds them; B only to subagents, since Claude Code's own system prompt already asks the main session for parallel tool calls). If the user
+turned that layer off or keeps their own rules file, leave them out all the same. The improved
 request stays short: four fields and only the conditional lines from item 6.
 
 ## Block texts
@@ -118,7 +119,7 @@ Use plain words, and write in clear, understandable full sentences. Do not use a
 **Q · Code ownership** (only under the condition in item 6):
 
 ```text
-This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
 ```
 
 ## Step 4 · Show, then run
