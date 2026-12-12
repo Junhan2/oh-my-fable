@@ -110,7 +110,7 @@ for v in $VARIANTS; do
   mode=none; [ "$v" = full ] && mode=with-without
   echo "running $v"
   claude plugin eval "$OUT/variants/$v" --model "$MODEL" --tag "$TAG" --runs "$RUNS" --ablation "$mode" --scaffold \
-    --allow-tools Bash Edit Write --trust-plugin --no-publish -j "$J" --max-cost-usd "$CAP" \
+    --allow-tools Bash Edit Write --trust-plugin --no-publish --threshold 0 -j "$J" --max-cost-usd "$CAP" \
     --output-dir "$OUT/results/$v" > "$OUT/results/$v.log" 2>&1 || echo "  $v: eval exited non-zero, see $OUT/results/$v.log"
 done
 
