@@ -33,6 +33,7 @@ oh-my-fable/
 ├── tests/context-size.sh      훅이 넣는 글이 1만 자 상한 안인지 검사 (`bash tests/context-size.sh`)
 ├── tests/hook-input.sh       가짜 훅 입력으로 모드·서브에이전트·블록 N 동작 검사 (`bash tests/hook-input.sh`)
 ├── tests/guide-drift.sh      주입 문장을 공식 가이드 원문과 문장 단위로 대조 (`bash tests/guide-drift.sh`). 플러그인이 쓴 문장은 `tests/guide-drift-allow.txt`, 가이드 소제목은 `tests/guide-headings/`
+├── tests/ablate.sh           상시 규칙 문단마다 모델별 효과를 잼. 문단을 하나씩 뺀 채 평가를 돌림 (`bash tests/ablate.sh --model sonnet --dry-run`). 문단 목록은 `tests/ablate-blocks.txt`
 ├── .github/workflows/guide-drift.yml 매주 위 대조를 돌려, 어긋나면 이슈를 열거나 열린 이슈에 댓글을 담
 ├── evals/                     `claude plugin eval` 평가 묶음: 사례 8개, 모델 판정 없이 규칙으로 채점
 ├── docs/                      자세한 문서 (작동 원리, 설정과 환경, 증상별 처방, FAQ, 구성과 기여)
