@@ -267,15 +267,15 @@ BG_SENT="This session runs as a background job. The user may check in, but may a
 U_TEXT=""; [ "$MODE" = interactive ] || { rd "$HERE/autonomy-unattended.md"; U_TEXT="$TXT"; }
 [ "$MODE" = background ] && U_TEXT="${U_TEXT/"$U_SENT"/$BG_SENT}"
 UNATTENDED="$MODE_LEAD$P2$U_TEXT"
-# Block E (progress updates) per mode. The Fable 5.2 guide says to use it "where a human is directly in the loop", notes
-# about 20 percent more output tokens, and offers "Every few tool calls, give the user a one-line update on where
-# things stand." for other sessions. Background: that sentence, then the recap sentence. Unattended: the recap alone.
+# Block E (progress updates) per mode: the plan sentence and the update sentence of the Opus 5.6 and Sonnet 5.6 guides,
+# then the recap sentence of the Fable guides. Someone follows an interactive session: all three. Someone may look in on
+# a background session: updates and recap. Nobody reads along in an unattended one: the recap alone.
 rd "$HERE/always-on.md"; ALWAYS="$TXT"
-E_FULL=""; re=$'(^|\n)(Before you start, say in a line[^\n]*)'; [[ $ALWAYS =~ $re ]] && E_FULL="${BASH_REMATCH[2]}"
-E_RECAP="${E_FULL#"Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. "}"
+E_FULL=""; re=$'(^|\n)(Before you start, tell the user[^\n]*)'; [[ $ALWAYS =~ $re ]] && E_FULL="${BASH_REMATCH[2]}"
+E_RECAP="Close with a short recap${E_FULL#*"Close with a short recap"}"
 case "$MODE" in
   interactive) E_MODE="$E_FULL";;
-  background)  E_MODE="Every few tool calls, give the user a one-line update on where things stand. $E_RECAP";;
+  background)  E_MODE="While you work, ${E_FULL#*"While you work, "}";;
   *)           E_MODE="$E_RECAP";;
 esac
 CTX=""

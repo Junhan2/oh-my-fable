@@ -3,6 +3,10 @@
 ## Running without up-front thinking
 ## Reasoning tasks with JSON output
 ## User-facing progress updates
+### Show the model's notes
+### Send exact text through a tool
+### Ask for updates at set points
+### Remind the model during long silences
 ## Tool use in chat and knowledge work
 ## Mid-turn user messages
 ## Verification on coding tasks

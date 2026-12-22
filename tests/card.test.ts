@@ -144,6 +144,28 @@ test('reads fields written as list items and sets the guide line apart, as a rea
   }
 })
 
+test('sets each guide line /fable can add for a newer model apart from the last field', async $ => {
+  const guides = [
+    "Your training data ends well before today's date.",
+    'Keep each tool output small.',
+    'Search results are long and your context window is limited.',
+    'Make visuals look better.',
+    'When you report on your work, mention every change you made.',
+  ]
+
+  for (const guide of guides) {
+    const ui = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: 'terminal',
+      component: 'AssistantMessage',
+      props: { text: ['```', '개선된 요청', '목표: 한 줄', '완료 기준: 두 줄', guide, '```'].join('\n'), isFirstOfReply: true },
+    })
+
+    expect((await ui.find({ type: 'Text', text: guide }))?.props).toMatchObject({ dimColor: true })
+    await ui.unmount()
+  }
+})
+
 test('reads a field name however a run decorates it: indented, as a list item, bold or as a heading', async $ => {
   const text = ['```', '개선된 요청', '  - 목표: 한 줄', '* **맥락**: 두 줄', '## 범위', '세 줄', '1. 완료 기준: 네 줄', '```'].join(
     '\n',

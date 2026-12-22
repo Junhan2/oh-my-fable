@@ -1,0 +1,18 @@
+## Where to start
+## Calibrate effort
+## Keep research focused
+## Ask for progress updates
+## Reduce unnecessary check-ins
+## Speed up slow commands
+## Use the 1-hour cache for long commands
+## Leave room for compaction summaries
+## Ask for full detail in written work
+## Make writing easier to follow
+## Keep replies within a word limit
+## Have the model work out calculations
+## Keep quotes and code blocks under their bullets
+## Ask for more polished visual work
+## Ask for time estimates
+## Handle safeguard refusals
+### Tell the model about a refusal
+## More on Claude Opus 5.6

@@ -13,7 +13,7 @@ set -u
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE=https://platform.claude.com/docs/en/build-with-claude/prompt-engineering
-PAGES="prompting-claude-fable-5-2 prompting-claude-fable-5-1 prompting-claude-opus-5-5 prompting-claude-opus-5 prompting-claude-sonnet-5-5 prompting-claude-haiku-5-5"
+PAGES="prompting-claude-opus-5-6 prompting-claude-sonnet-5-6 prompting-claude-fable-5-2 prompting-claude-fable-5-1 prompting-claude-opus-5-5 prompting-claude-opus-5 prompting-claude-sonnet-5-5 prompting-claude-haiku-5-5"
 ALLOW="$ROOT/tests/guide-drift-allow.txt"
 UPDATE=false; [ "${1:-}" = --update-headings ] && UPDATE=true
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
