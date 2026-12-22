@@ -8,7 +8,7 @@
     {
       "name": "oh-my-fable",
       "source": ".",
-      "description": "Always-on working rules from Anthropic's prompting guides (Opus 5.6, Sonnet 5.6, Fable 5.2 and earlier) via SessionStart and SubagentStart hooks, unattended sessions detected automatically; /fable rewrites rough requests; /fable-moonshot aims far past a request and reports the best result measured; /fable-status shows what is in effect; /fable-audit finds guide sections your rules are missing, read-only; /fable-setup is optional."
+      "description": "Always-on working rules from Anthropic's prompting guides (Opus 5.6, Sonnet 5.6, Fable 5.2 and earlier) via SessionStart and SubagentStart hooks, unattended sessions detected automatically; /fable rewrites rough requests; /fable-moonshot puts a goal that sounds delusional under a request and runs it; /fable-status shows what is in effect; /fable-audit finds guide sections your rules are missing, read-only; /fable-setup is optional."
     }
   ]
 }

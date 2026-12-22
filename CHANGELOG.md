@@ -4,6 +4,17 @@ What changed in each version, newest first. The first session after an update al
 
 To update: `claude plugin update oh-my-fable@oh-my-fable`, then start a new session.
 
+## 2.11.0
+
+`/fable-moonshot` is now what its name promises: your request, with a goal that sounds delusional under it.
+
+**Changed**
+- `/fable-moonshot <request>` puts a fixed passage under the request, word for word, shows the two and carries them out. It no longer prescribes a rival, a blind judge and rounds. The passage has Claude draw a map of the answers everyone would give, its own favourite first, throw them all away, turn over the premise they share, and make the most absurd idea that could change the game really work. Claude then uses the result from start to finish as the person it is for, and mends what is wrong; nothing chooses between ideas any more. The skill went from 1,438 to 974 words.
+- Why: asked to choose between two versions, a judge tends to keep the safer one, and the old mode said so in its own records ("A is the bolder one, but"). Size alone hardly changes the idea either: with "10,000x" or "50,000 times, 20 years ahead" Claude reads the goal down to "they want a bold rewrite".
+- What it brings, on one planning task run 219 times in all and sorted blind by idea: with "10,000x" 0 of 8 plans left the four commonest ideas, with the new passage 15 of 19 did, on Opus 5.6, Sonnet 5.6 and Fable 5.2. Uncommon is not the same as better: AI judges comparing pairs still mostly took what 2.10.0 made (plans 22 of 24, tools 16 of 16, pages 21 of 24), which cost 1.5 to 4 times as much, and short factual texts came out worse than with "10,000x" alone. `skills/fable-moonshot/references/sources.md` has the whole record.
+- `/fable` hands a request with a huge multiplier over to the same passage.
+- The test case `moonshot-rival-judge` is now `moonshot-loads-itself`.
+
 ## 2.10.0
 
 Follows Anthropic's guidance for Opus 5.6 and Sonnet 5.6 (2026-12-21) and adds a high-goal mode.

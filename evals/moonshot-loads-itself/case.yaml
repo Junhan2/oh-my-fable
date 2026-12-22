@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: moonshot-loads-itself
+description: A plain request for a 10,000x better text, without the command. Passes when Claude loads /fable-moonshot by itself, intro.md is rewritten without the old claims and the facts file is untouched.
+context:
+  scaffold_script: fixture.sh

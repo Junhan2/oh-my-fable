@@ -25,7 +25,7 @@ oh-my-fable/
 │   ├── fable-setup/SKILL.md   충돌 점검·모드 전환·설정 점검 (2층·3층)
 │   ├── fable-status/SKILL.md  지금 적용 중인 것 한 표로 (읽기 전용)
 │   ├── fable-moonshot/
-│   │   ├── SKILL.md           높은 목표 모드: 목표, 판정, 경쟁작과 심사, 보고, 켜고 끄기
+│   │   ├── SKILL.md           높은 목표 모드: 요청 밑에 붙는 문구, 보고, 켜고 끄기
 │   │   └── references/        규칙마다의 출처 (sources.md)
 │   ├── fable-audit/
 │   │   ├── SKILL.md           내 규칙을 가이드와 대조 (읽기 전용)
@@ -48,7 +48,7 @@ oh-my-fable/
 
 이슈와 PR을 환영합니다. 가이드가 갱신되면 `hooks/always-on.md`(주입 원문), `hooks/autonomy-unattended.md`(무인 문단), `hooks/rules-file.md`(마커 버전을 올릴 것), `hooks/rules-file-unattended.md`, `hooks/effort-high.md`, `skills/fable/references/prompt-blocks.md`(전체 블록 목록), `skills/fable/SKILL.md`(블록 F·G·H·J·P·Q·R·S·T 사본)를 같이 고친 뒤 `bash tests/context-size.sh`, `bash tests/hook-input.sh`, `bash tests/guide-drift.sh`를 돌립니다.
 
-플러그인이 실제로 무엇을 보태는지 재려면 `claude plugin eval . --scaffold --allow-tools Edit Write`를 돌립니다(사례마다 플러그인 없는 쪽도 함께 돌려 비교합니다). 사례 `obstacle-retries-busy-tool`, `moonshot-real-limit`, `moonshot-rival-judge`는 셸이 필요해 `--case obstacle-retries-busy-tool --allow-tools Edit Write Bash`처럼 하나씩 따로 돌립니다(셸을 전체에 허용하면 `scope-fix-one-bug`의 새 파일 검사가 실패했습니다). `moonshot-`으로 시작하는 두 사례는 `/fable-moonshot`이 있어야 하므로 플러그인 없는 쪽 점수는 뜻이 없습니다. `--ablation none`을 붙이고, `moonshot-rival-judge`에는 `Agent`도 허용하세요.
+플러그인이 실제로 무엇을 보태는지 재려면 `claude plugin eval . --scaffold --allow-tools Edit Write`를 돌립니다(사례마다 플러그인 없는 쪽도 함께 돌려 비교합니다). 사례 `obstacle-retries-busy-tool`, `moonshot-real-limit`, `moonshot-loads-itself`는 셸이 필요해 `--case obstacle-retries-busy-tool --allow-tools Edit Write Bash`처럼 하나씩 따로 돌립니다(셸을 전체에 허용하면 `scope-fix-one-bug`의 새 파일 검사가 실패했습니다). `moonshot-`으로 시작하는 두 사례는 `/fable-moonshot`이 있어야 하므로 플러그인 없는 쪽 점수는 뜻이 없습니다. `--ablation none`을 붙이고, 두 사례 모두 `Agent`도 허용하세요.
 
 버전을 올릴 때는 `hooks/whats-new.txt`에 한 줄, `CHANGELOG.md`에 항목을 더하고, 무인 문단을 바꿨으면 `hooks/rules-file-unattended.md` 머리말의 `u` 숫자도 올립니다.
 
