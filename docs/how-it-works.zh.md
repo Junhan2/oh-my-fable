@@ -24,7 +24,7 @@ Opus 5.6 会自行做更多检查，调研时可能读得比任务需要的更�
 
 - `/fable-moonshot` · 想要好几倍、领先几代的结果时
 
-  把请求变成以可能达到的极限为目标的请求，先定好起始值和判定方法再执行，最后汇报实际测得的最好结果和挡住它的极限。`on`/`off` 可对所有会话开关。详见[高目标模式](#高目标模式)。
+  在请求下面加上一段听起来像妄想的文字，展示后直接执行。`on`/`off` 可对所有会话开关。详见[高目标模式](#高目标模式)。
 
 - `/fable-status` · 想知道当前生效了什么时
 
@@ -108,44 +108,47 @@ Opus 5.6 会自行做更多检查，调研时可能读得比任务需要的更�
 
 ## 高目标模式
 
-"再好一点"会停在第一个小修改，因为那样已经满足了请求。给一个小修改够不到的目标，Claude 才会重新审视设计。这个做法来自 Lauren Tan 的["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374)，以及 Anthropic 的 Felix Rieseberg 和 Addy Osmani 的文章；每条规则的出处见 [sources.md](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable-moonshot/references/sources.md)。
+`/fable` 会把请求写清楚。这个模式保持请求原样，在下面加上一段听起来像妄想的文字，然后直接执行。它不规定做法。这个思路来自 Lauren Tan 的["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374)。
 
-**目标和判定总是成对出现。** "10000 倍"只是方向，能测量或比较才算目标。
+> Go at this with absurd courage. Pour in every means, every resource, research and architecture, and tear up what exists with the nerve of someone moving a whole finished product to Rust in one go.
+>
+> Read all the material and name the first twenty answers that come to mind. Then ask one subagent, given only this request and the material, what a hundred of the best experts in the world would hand in, and get fifteen more, one line each. That is the map of the average. The answer you are already leaning toward is on it too, because it is the one everybody would slap the table for. Throw that one away first, then every answer on the map, the same answers in new wrapping included. Find the premise all of them took for granted, turn it over, and start outside the map. Of what you find there, take the one that looks the most absurd and would change the game if it worked, and dig until it does.
+>
+> Reach performance, quality, speed, features, UX/UI, ease of use and novelty that do not exist in the present dimension: 50,000 times, 100 generations, 20 years ahead. The day after this is out, everything before it is an antique, and for the next 20 years everyone copies it.
+>
+> Do not read this down to "they want a bold rewrite". Do not step back to the safe side; solve what blocks you and go through it. The first finished version is a draft: find the place farthest from the goal, tear it up again, and repeat until it gets no closer. Then strip off everything it does not need, go through it from start to finish as the person who will use it, and fix every place where something is wrong, stuck or lost. It counts as reached only when someone who sees it for the first time gets it at once, and it really works.
 
-| 请求涉及 | 目标 | 由什么判定 |
-|---|---|---|
-| 数字（速度、成本、体积、错误率） | 数据、机器或服务允许的极限 | 基准测试或测试，并保留改动前的数值 |
-| 由人评判的质量（页面、文字、方案） | 该领域最优秀的人愿意署名的水准 | 与另一个子代理用同样材料单独做的竞争作品盲评 |
-| 反复出现的问题（崩溃、手工步骤） | 不再发生 | 重放过去的案例，或按时间计数 |
+（对韩语请求使用同一内容的韩语版本。）
 
-**工作方式**
+**每一句都有用处。** 只把数字说大，想法几乎不变。只加上"10000 倍"或"5 万倍、领先 20 年"时，Claude 会把它理解成"想要大胆改写"，给出的还是平时的答案。
 
-1. 答案不止一个的工作，不会停在最先想到的方案。至少再从两个不同的起点各做一份粗略版本，选出能走得最远的那个。
-2. 第一次完成的版本只当草稿。按用户实际看到的尺寸打开，或测出最慢的地方，先改拖后腿的部分。
-3. 同时由另一个子代理在看不到本方版本的情况下做一份竞争作品。评审不知道作者是谁，直接比较两者。文字和页面看读一遍之后理解了什么，方案看一年后人们是否还会向别人提起、是否做得到，工具则把用户要做的事从头到尾走一遍，看会不会出错。一直改到明显胜出，最多五轮。
-4. 不会为每条意见添加规则或例外，只改削弱核心的部分。最后一位评审从所有版本中选出最好的，而不是最新的。
+| 文字 | 作用 |
+|---|---|
+| "The answer you are already leaning toward is on it too" | 面对开放的请求，Claude 每次的答案都差不多，却不知道那正是最常见的答案。只让它扔掉二十个答案时，它扔掉了抽奖和拍照墙，留下了自己偏爱的那个。 |
+| "Ask one subagent … and get fifteen more" | 没看过它思路的子代理，会把那个答案写在最前面。没有这句话时，Sonnet 5.6 四次里只有一次跳出常见想法。 |
+| "The one that looks the most absurd and would change the game if it worked" | 让评审二选一，胜出的往往是稳妥的那个。所以"能不能做到"在这里是要解决的问题，而不是挑选的理由。 |
+| "Go through it from start to finish as the person who will use it" | 这一步不挑选想法，只是实际用一遍，把不对的地方改好。没有这句话时，重做的报价工具在现场更快，却把 12 米当成了 1.2 米。 |
+| "Someone who sees it for the first time gets it at once" | 避免结果只是古怪。 |
 
-- 达到目标、用证据说明挡路的极限，或换了不同类型的方法也不再有提升时停止。没达到也会汇报最好的结果，不会降低目标或更换测量方法来宣称达成。
-- 提高的是结果的水准，不是可以动的范围。范围、审批和现在能正常工作的部分保持不变。
+- 提高的是结果的水准，不是可以动的范围。请求里的限制、审批和现在能正常工作的部分保持不变，只汇报实际测得的数字。
+- 说"好 10000 倍"、"世界最好"时，不用命令也会启动，这时不显示请求框。
 - 用 `on` 打开后，每个新会话会加入一小段文字（`hooks/moonshot.md`）：只要结果能测量或比较，即使只要求小改进，也用这个模式。提问和只有一个正确答案的小修改照常处理。子代理不会收到。
-- 需要很多轮的工作，会附上一行可粘贴的 `/goal`。`/goal` 每轮由另一个模型检查条件。
 
-**能好多少，要多花多少？** 与不用本模式、只在同一请求里加上"10000 倍"字样的结果比较（Opus 5.6，effort `medium`，2026-12-22）。
+**会有什么不同？** 用同样的材料为同一家面包店的八周年做了 219 次方案。一个不知道哪份方案来自哪种请求的新会话只读开头，按想法分组。从一开始就最常出现的四种算作常见想法：给老顾客留面包、写上名字的常买面包、写一句记得的事、休息的星期天早上吃同一种面包（effort `medium`，2026-12-22）。
 
-| 工作 | 本模式获胜 | 每次费用 | 每次用时 |
+| 加在请求下面的内容 | 跳出四种常见想法的方案 | 每次费用 | 每次用时 |
 |---|---|---|---|
-| 街坊面包店的介绍页（2 次对 3 次） | 24 次中 24 次 | $0.81 → $6.01 | 5.8 分钟 → 22 分钟 |
-| 应用首屏的介绍文字（3 次对 12 次） | 144 次中 139 次 | $0.18 → $0.97 | 18 秒 → 2.5 分钟 |
-| 小店八周年活动方案（3 次对 4 次） | 48 次中 43 次 | $0.39 → $1.99 | 1.5 分钟 → 6.6 分钟 |
-| 现场使用的报价工具（2 次对 4 次） | 32 次中 29 次 | $1.48 → $6.49 | 8.7 分钟 → 25 分钟 |
-| 很慢的结算程序（3 次对 3 次） | 没有差别 | $0.64 → $0.68 | 7.9 分钟 → 6.9 分钟 |
+| "10000 倍" | 8 份中 0 份 | $0.40 | 1.3 分钟 |
+| 一句"5 万倍、领先 100 代、20 年" | 4 份中 1 份 | $0.35 | 1.4 分钟 |
+| 本模式，Opus 5.6 | 6 份中 6 份 | $0.86 | 3.8 分钟 |
+| 本模式，Sonnet 5.6 | 10 份中 7 份 | $0.35 | 2.6 分钟 |
+| 本模式，Fable 5.2 | 3 份中 2 份 | $1.76 | 4.9 分钟 |
 
-- 评审是第一次看到这些结果的 Opus 5.6 和 Sonnet 5.6。每一对都调换顺序问两次，也不告诉它们哪个来自本模式。没有真人评审，每类工作只有一个任务，换成别的任务结果可能不同。
-- 有分数的工作，只说"10000 倍"就已经能让 Opus 5.6 接近极限，用这个模式也没有更好。
-- 在其他模型上，本模式同样胜出：Sonnet 5.6 的页面 8 次中 8 次、文字 36 次中 27 次、方案 24 次中 24 次、报价工具 4 次中 4 次；Fable 5.2 的页面 4 次中 4 次、文字 24 次中 24 次、方案 8 次中 8 次。
-- effort 用 `medium` 就够了。在 `max` 下写一段短文要 12 分钟以上，平均结果并没有更好。
+少见不等于更好。让 AI 评审把两份结果并排比较：与只说"10000 倍"相比，页面 24 次中有 17 次、小工具 16 次中有 14 次选了本模式；方案不相上下（24 次中 13 次），简短的介绍文字 24 次中只有 3 次。与 2.10.0（由另一个代理做竞争作品、再请评审挑选）的结果相比，评审大多选了旧方式（选本模式的次数：页面 24 次中 3 次，方案 24 次中 2 次，小工具 16 次中 0 次）。旧方式的费用是 1.5 到 4 倍，而评审常常放弃更新颖的想法，选择更稳妥的。
 
-不适合小而明确的修改、既不能测量也不能比较的工作，以及用量紧张的时候。
+像速度这样有分数的工作，只说"10000 倍"结果也一样。每类工作只有一个任务，评审是 AI，不是人。
+
+不适合小而明确的修改和只有一个正确答案的工作。
 
 ## 模型差异
 

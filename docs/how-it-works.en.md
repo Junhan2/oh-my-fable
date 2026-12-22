@@ -24,7 +24,7 @@ The official guides are a symptom-to-fix list for these shifts; this plugin appl
 
 - `/fable-moonshot` · when you want a result several times or generations better
 
-  turns the request into a goal at the limit of what is possible, fixes the starting value and the check first, then runs it and reports the best result actually measured with the limit that stopped it. `on`/`off` switches it for every session. Details under [High-goal mode](#high-goal-mode).
+  puts a passage that sounds delusional under the request, shows both and runs them. `on`/`off` switches it for every session. Details under [High-goal mode](#high-goal-mode).
 
 - `/fable-status` · when you wonder what is in effect
 
@@ -106,44 +106,45 @@ Under `claude -p` the hook is not told the model, so there only `CLAUDE_CODE_EFF
 
 ## High-goal mode
 
-"Make it a bit better" ends at the first small fix, because that already satisfies the request. A goal that no small fix can reach makes Claude question the design. The approach comes from Lauren Tan's ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374) and from Felix Rieseberg and Addy Osmani at Anthropic; [sources.md](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable-moonshot/references/sources.md) names the source of each rule.
+`/fable` makes a request clear. This mode leaves the request as it is, puts a passage that sounds delusional under it, and runs the two together. It does not prescribe a method. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
 
-**The goal and the check always come together.** "10,000x" is a direction; it becomes a goal once something can measure or compare it.
+> Go at this with absurd courage. Pour in every means, every resource, research and architecture, and tear up what exists with the nerve of someone moving a whole finished product to Rust in one go.
+>
+> Read all the material and name the first twenty answers that come to mind. Then ask one subagent, given only this request and the material, what a hundred of the best experts in the world would hand in, and get fifteen more, one line each. That is the map of the average. The answer you are already leaning toward is on it too, because it is the one everybody would slap the table for. Throw that one away first, then every answer on the map, the same answers in new wrapping included. Find the premise all of them took for granted, turn it over, and start outside the map. Of what you find there, take the one that looks the most absurd and would change the game if it worked, and dig until it does.
+>
+> Reach performance, quality, speed, features, UX/UI, ease of use and novelty that do not exist in the present dimension: 50,000 times, 100 generations, 20 years ahead. The day after this is out, everything before it is an antique, and for the next 20 years everyone copies it.
+>
+> Do not read this down to "they want a bold rewrite". Do not step back to the safe side; solve what blocks you and go through it. The first finished version is a draft: find the place farthest from the goal, tear it up again, and repeat until it gets no closer. Then strip off everything it does not need, go through it from start to finish as the person who will use it, and fix every place where something is wrong, stuck or lost. It counts as reached only when someone who sees it for the first time gets it at once, and it really works.
 
-| The request is about | Goal | What decides |
-|---|---|---|
-| a number (speed, cost, size, error rate) | the limit the data, the machine or the service allows | a benchmark or test, with the value from before the change |
-| quality that people judge (a page, a text, a plan) | what the best in the field would put their name to | a blind comparison with a rival that another subagent made from the same material |
-| a problem that keeps coming back (crashes, manual steps) | it stops happening | past cases replayed, or a count over time |
+**Each part of the passage has a job.** Size alone hardly changed the idea. With only "10,000x" or "50,000 times, 20 years ahead" under a request, Claude read it down to "they want a bold rewrite" and gave the answer it always gives.
 
-**How it works.**
+| Passage | What it does |
+|---|---|
+| "The answer you are already leaning toward is on it too" | Claude answers an open request much the same way every time and does not know that its answer is the common one. Told only to throw away twenty answers, it threw away raffles and photo walls and kept its own favourite. |
+| "Ask one subagent … and get fifteen more" | A subagent that has not seen its thinking puts that very answer at the top of the list. Without this sentence Sonnet 5.6 left the common ideas in 1 of 4 runs. |
+| "The one that looks the most absurd and would change the game if it worked" | Asked to choose between two, a judge tends to take the safe one. So whether it can be done is a problem to solve here, not a reason to choose. |
+| "Go through it from start to finish as the person who will use it" | This does not choose between ideas. It uses the result and mends what is wrong. Without this sentence a rebuilt estimate tool was faster on site and took 12 m for 1.2 m. |
+| "Someone who sees it for the first time gets it at once" | Keeps the result from being merely strange. |
 
-1. Where more than one answer is possible, it does not settle for the first idea. It starts from at least two other places as well, makes a rough version of each, and picks the one that could go furthest.
-2. The first finished version counts as a draft. It is opened at the sizes people will use, or profiled, and what holds it back is fixed first.
-3. Meanwhile another subagent makes a rival without seeing this version. A judge compares the two without knowing who made which. For a text or a page it asks what one read leaves you with; for a plan, whether people would still tell others about it a year later and whether it can be done; for a tool, whether the user's whole task goes through without a wrong result. The work goes on until it wins clearly, for at most five rounds.
-4. An objection does not earn a new rule or exception. Only what weakens the core is fixed, and the last judge picks the best of all versions, not the latest.
-
-- It stops when the goal is met, when the limit in the way is shown with evidence, or when approaches of a different kind bring no further gain. Short of the goal you still get the best result; the goal is never lowered and the measure never changed to call it met.
-- What rises is the standard, not what may be touched. Scope, approvals and everything that works today stay as they are.
+- What rises is the standard, not what may be touched. The limits in the request, approvals and everything that works today stay as they are, and only measured numbers are reported.
+- It also starts without the command when a request says "10,000x better" or "best in the world". The request box is left out then.
 - With `on`, every new session gets a short paragraph (`hooks/moonshot.md`): use this mode for any request whose result can be measured or compared, even when it asks for a small improvement. Questions and small fixes with one right answer run as usual. Subagents do not get it.
-- For work that will take many turns it also shows one `/goal` line to paste. `/goal` has another model check the condition after every turn.
 
-**How much better, and at what cost?** Compared with the same request where only the words "10,000x" were added, without this mode (Opus 5.6, `medium` effort, 2026-12-22).
+**What changes?** The same bakery's 8th anniversary was planned 219 times from the same material. A new session that did not know which request had made which plan read the openings and sorted them by idea. The four ideas that came back most from the start count as common: bread kept aside for regulars, their usual bread with their name on it, a line about something the owner remembers, and the same bread for breakfast on the Sunday the shop is closed (`medium` effort, 2026-12-22).
 
-| Work | This mode won | Cost of a run | Time of a run |
+| Under the request | Plans outside the four common ideas | Cost of a run | Time of a run |
 |---|---|---|---|
-| A page for a neighborhood bakery (2 runs against 3) | 24 of 24 | $0.81 → $6.01 | 5.8 min → 22 min |
-| The opening text of an app (3 runs against 12) | 139 of 144 | $0.18 → $0.97 | 18 s → 2.5 min |
-| A plan for a shop's 8th anniversary (3 runs against 4) | 43 of 48 | $0.39 → $1.99 | 1.5 min → 6.6 min |
-| An estimate tool used on site (2 runs against 4) | 29 of 32 | $1.48 → $6.49 | 8.7 min → 25 min |
-| A slow settlement program (3 runs against 3) | no difference | $0.64 → $0.68 | 7.9 min → 6.9 min |
+| "10,000x" | 0 of 8 | $0.40 | 1.3 min |
+| one sentence with "50,000 times, 100 generations, 20 years ahead" | 1 of 4 | $0.35 | 1.4 min |
+| this mode, Opus 5.6 | 6 of 6 | $0.86 | 3.8 min |
+| this mode, Sonnet 5.6 | 7 of 10 | $0.35 | 2.6 min |
+| this mode, Fable 5.2 | 2 of 3 | $1.76 | 4.9 min |
 
-- The judges were fresh Opus 5.6 and Sonnet 5.6 sessions. Every pair was shown twice with the order swapped, and nothing said which one came from this mode. No people judged, and each kind of work is one task, so other tasks may differ.
-- Where there is a score, the words "10,000x" alone already take Opus 5.6 close to the limit. This mode brought no better result there.
-- On the other models this mode won as well: with Sonnet 5.6 the page 8 of 8 times, the text 27 of 36, the plan 24 of 24 and the tool 4 of 4; with Fable 5.2 the page 4 of 4, the text 24 of 24 and the plan 8 of 8.
-- `medium` effort is enough. At `max` a short text took more than 12 minutes and was no better on average.
+Uncommon is not the same as better. AI judges who saw two results side by side took this mode over "10,000x" 17 of 24 times on the page and 14 of 16 on a small tool. On the plan it was even (13 of 24), and on a short intro text they took this mode only 3 of 24 times. Against the results of 2.10.0, which used a rival made by another agent and a judge, they mostly took the older ones (this mode won 3 of 24 on the page, 2 of 24 on the plan, 0 of 16 on the tool). The older way cost 1.5 to 4 times as much, and its judges often took the surer idea over the newer one.
 
-It does not fit small, clear changes, work that can be neither measured nor compared, or times when usage is tight.
+Work with a score, such as speed, came out the same with "10,000x" alone. There was one task of each kind, and the judges were AI, not people.
+
+It does not fit small, clear changes or work with one right answer.
 
 ## Model differences
 

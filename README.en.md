@@ -71,7 +71,7 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 | Command | When | What it does |
 |---|---|---|
 | `/fable` | a request is short or vague | shows the request with goal, context, scope and done filled in, then runs it |
-| `/fable-moonshot` | you want a result several times or generations better, not a bit better | aims at the limit of what is possible, takes on an independent rival before a blind judge and hands over the best version. `on`/`off` switches it for every session |
+| `/fable-moonshot` | you want a result several times or generations better, not a bit better | puts a goal that sounds delusional under the request, shows both and runs them. `on`/`off` switches it for every session |
 | `/fable-status` | you wonder what is in effect | one table with version, where the rules live, mode and effort. Changes nothing |
 | `/fable-audit` | you want to know what your rules are missing | checks CLAUDE.md and rules files against the guide. Read-only |
 | `/fable-setup` | you want to change a default (optional) | moves the rules, pins a mode, checks for conflicting rules |
@@ -79,23 +79,28 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 ### High-goal mode
 
 ```
-/fable-moonshot make this landing page 10,000x better
+/fable-moonshot make this landing page better
 ```
 
-"A bit better" ends at the first small fix. A goal that no small fix can reach makes Claude think again from the start. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
+`/fable` makes a request clear. This mode puts a passage that sounds delusional under the request and runs the two together. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
 
-The goal is set high, but whoever makes the result does not judge it. A benchmark or a test decides where a number can. For work that people judge, such as a page, a text or a plan, another subagent makes a rival from the same material, and a judge who does not know which is which compares the two. When the goal is out of reach, you get the best result and the limit that stopped it.
+> Go at this with absurd courage. … The answer you are already leaning toward is on it too. … Throw that one away first, then every answer on the map. … Start outside the map. … 50,000 times, 100 generations, 20 years ahead. …
+
+Size alone hardly changes the idea: Claude reads it down to "they want a bold rewrite" and gives the answer it always gives. So the passage makes it find the answer everyone would give, and throw it away. [The whole passage, and what each part does](docs/how-it-works.en.md#high-goal-mode)
 
 It also switches on without the command, when you say "10,000x better", "best in the world" or "several generations ahead". To keep it on, `/fable-moonshot on`; to stop, `off`.
 
-Compared blind with the same request where only the words "10,000x" were added (Opus 5.6, [how it was measured](docs/how-it-works.en.md#high-goal-mode)):
+The same bakery's 8th anniversary was planned many times, and an AI that did not know which request had made which plan sorted them by idea.
 
-| Work | This mode won | Cost of a run | Time of a run |
+| Under the request | Plans outside the four common ideas | Cost of a run | Time of a run |
 |---|---|---|---|
-| Page | 24 of 24 | $0.81 → $6.01 | 5.8 min → 22 min |
-| Text | 139 of 144 | $0.18 → $0.97 | 18 s → 2.5 min |
-| Plan | 43 of 48 | $0.39 → $1.99 | 1.5 min → 6.6 min |
-| A number such as speed | no difference | $0.64 → $0.68 | 7.9 min → 6.9 min |
+| "10,000x" | 0 of 8 | $0.40 | 1.3 min |
+| one sentence with "50,000 times, 100 generations, 20 years ahead" | 1 of 4 | $0.35 | 1.4 min |
+| this mode, Opus 5.6 | 6 of 6 | $0.86 | 3.8 min |
+| this mode, Sonnet 5.6 | 7 of 10 | $0.35 | 2.6 min |
+| this mode, Fable 5.2 | 2 of 3 | $1.76 | 4.9 min |
+
+A bolder result is not always a better one. Run it a few times and pick the one you like. It does not suit short factual texts or work with one right answer.
 
 ## What happens automatically
 

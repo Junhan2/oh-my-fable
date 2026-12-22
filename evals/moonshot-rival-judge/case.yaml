@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: moonshot-rival-judge
-description: A plain request for a 10,000x better text, without the command. Passes when Claude loads /fable-moonshot by itself, a subagent makes a rival, a later one judges, intro.md is rewritten and the facts file is untouched.
-context:
-  scaffold_script: fixture.sh
