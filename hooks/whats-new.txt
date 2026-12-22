@@ -1,1 +1,1 @@
-2.10.0: Opus 5.6 and Sonnet 5.6 support, and /fable-moonshot, a high-goal mode that aims far past a request and reports the best result actually measured (/fable-moonshot on keeps it on). Nothing to refresh. Full list: CHANGELOG.md in the repo
+2.10.0: Opus 5.6 and Sonnet 5.6 support, and /fable-moonshot, a high-goal mode that aims far past a request and has a blind judge compare the result with an independent rival (saying "10,000x better" starts it, /fable-moonshot on keeps it on). Nothing to refresh. Full list: CHANGELOG.md in the repo

@@ -106,31 +106,42 @@ Under `claude -p` the hook is not told the model, so there only `CLAUDE_CODE_EFF
 
 ## High-goal mode
 
-"Make it a bit faster" ends at the first small fix, because that already satisfies the request. A goal that no small fix can reach makes Claude measure where things are stuck and question the design. The approach comes from Lauren Tan's ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374) and from Felix Rieseberg and Addy Osmani at Anthropic; [sources.md](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable-moonshot/references/sources.md) names the source of each rule.
+"Make it a bit better" ends at the first small fix, because that already satisfies the request. A goal that no small fix can reach makes Claude question the design. The approach comes from Lauren Tan's ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374) and from Felix Rieseberg and Addy Osmani at Anthropic; [sources.md](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable-moonshot/references/sources.md) names the source of each rule.
 
-**The goal and the check always come together.** "10,000x" is a direction; it becomes a goal once something can measure it.
+**The goal and the check always come together.** "10,000x" is a direction; it becomes a goal once something can measure or compare it.
 
 | The request is about | Goal | What decides |
 |---|---|---|
 | a number (speed, cost, size, error rate) | the limit the data, the machine or the service allows | a benchmark or test, with the value from before the change |
-| quality that people judge (a page, a design, a text, an idea) | what the best in the field would put their name to | a blind side-by-side with the best existing example, judged by you or by a subagent that took no part in the work |
+| quality that people judge (a page, a text, a plan) | what the best in the field would put their name to | a blind comparison with a rival that another subagent made from the same material |
 | a problem that keeps coming back (crashes, manual steps) | it stops happening | past cases replayed, or a count over time |
 
-- It stops when the goal is met, when the limit in the way is shown with evidence, or when approaches of a different kind bring no further gain. Short of the goal you still get the best measured result; the goal is never lowered and the measure never changed to call it met.
+**How it works.**
+
+1. Where more than one answer is possible, it does not settle for the first idea. It starts from at least two other places as well, makes a rough version of each, and picks the one that could go furthest.
+2. The first finished version counts as a draft. It is opened at the sizes people will use, or profiled, and what holds it back is fixed first.
+3. Meanwhile another subagent makes a rival without seeing this version. A judge compares the two without knowing who made which. For a text or a page it asks what one read leaves you with; for a plan, whether people would still tell others about it a year later and whether it can be done; for a tool, whether the user's whole task goes through without a wrong result. The work goes on until it wins clearly, for at most five rounds.
+4. An objection does not earn a new rule or exception. Only what weakens the core is fixed, and the last judge picks the best of all versions, not the latest.
+
+- It stops when the goal is met, when the limit in the way is shown with evidence, or when approaches of a different kind bring no further gain. Short of the goal you still get the best result; the goal is never lowered and the measure never changed to call it met.
 - What rises is the standard, not what may be touched. Scope, approvals and everything that works today stay as they are.
-- With `on`, every new session gets a short version (`hooks/moonshot.md`). It applies only to requests whose result can be measured or compared; questions and small fixes with one right answer run as usual. Subagents do not get it.
+- With `on`, every new session gets a short paragraph (`hooks/moonshot.md`): use this mode for any request whose result can be measured or compared, even when it asks for a small improvement. Questions and small fixes with one right answer run as usual. Subagents do not get it.
 - For work that will take many turns it also shows one `/goal` line to paste. `/goal` has another model check the condition after every turn.
 
-**How much better, and at what cost?** Measured on one slow report script (Opus 5.6, `medium` effort, 2026-12-22). All three results of a plain "make it faster" and all five of this mode print the same output as the original.
+**How much better, and at what cost?** Compared with the same request where only the words "10,000x" were added, without this mode (Opus 5.6, `medium` effort, 2026-12-22).
 
-| | plain "make it faster" (3 runs) | high-goal mode (5 runs) |
-|---|---|---|
-| 300,000 rows, thousands of users | 1.7 to 2.7 s | 0.9 to 1.2 s |
-| 300,000 rows, five users | 1.2 to 2.2 s | 0.5 to 0.7 s |
-| cost of a run (mean) | $0.27 | $0.62 |
-| duration of a run | 66 to 78 s | 5 to 12 min |
+| Work | This mode won | Cost of a run | Time of a run |
+|---|---|---|---|
+| A page for a neighborhood bakery (2 runs against 3) | 24 of 24 | $0.81 → $6.01 | 5.8 min → 22 min |
+| The opening text of an app (3 runs against 12) | 139 of 144 | $0.18 → $0.97 | 18 s → 2.5 min |
+| A plan for a shop's 8th anniversary (3 runs against 4) | 43 of 48 | $0.39 → $1.99 | 1.5 min → 6.6 min |
+| An estimate tool used on site (2 runs against 4) | 29 of 32 | $1.48 → $6.49 | 8.7 min → 25 min |
+| A slow settlement program (3 runs against 3) | no difference | $0.64 → $0.68 | 7.9 min → 6.9 min |
 
-The first two rows are CPU time on files the runs never saw. One task only, so other work may differ.
+- The judges were fresh Opus 5.6 and Sonnet 5.6 sessions. Every pair was shown twice with the order swapped, and nothing said which one came from this mode. No people judged, and each kind of work is one task, so other tasks may differ.
+- Where there is a score, the words "10,000x" alone already take Opus 5.6 close to the limit. This mode brought no better result there.
+- On the other models this mode won as well: with Sonnet 5.6 the page 8 of 8 times, the text 27 of 36, the plan 24 of 24 and the tool 4 of 4; with Fable 5.2 the page 4 of 4, the text 24 of 24 and the plan 8 of 8.
+- `medium` effort is enough. At `max` a short text took more than 12 minutes and was no better on average.
 
 It does not fit small, clear changes, work that can be neither measured nor compared, or times when usage is tight.
 
@@ -138,7 +149,7 @@ It does not fit small, clear changes, work that can be neither measured nor comp
 
 **Which model is this for?** **Opus 5.6** (the default model on most plans since Claude Code 2.1.354; Enterprise still defaults to Opus 5.5), **Sonnet 5.6**, and the Fable models, **Fable 5.2** and **Fable 5.1**. The finish-the-task, scope-limit, and progress-update rules come from official guides that say the same thing for several models, and the "don't stop on a progress report" paragraph, which only applies in unattended and background sessions, comes from the Opus 5.5 guide.
 
-**What changed with 5.6.** The Opus 5.6 guide says to keep the prompts that work on Opus 5.5, and that its own texts are for applications that call the API directly, so Claude Code does not need them. The always-on rules therefore gained no 5.6 text; only the wording of the progress updates (block E) now follows the two 5.6 guides. What depends on the request is `/fable`'s job (blocks R, S and T). The texts left out, and why, are listed in [prompt-blocks.md](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md).
+**What changed with 5.6.** The Opus 5.6 guide says to keep the prompts that work on Opus 5.5, and that its own texts are for applications that call the API directly, so Claude Code does not need them. The always-on rules therefore gained no 5.6 text; only the wording of the progress updates (block E) now follows the two 5.6 guides. A separate always-on text per model was tried on Opus 5.6, Sonnet 5.6 and Fable 5.2 and changed no result, so every model gets the same rules. What depends on the request is `/fable`'s job (blocks R, S and T). The texts left out, and why, are listed in [prompt-blocks.md](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md).
 
 Targeted edits, batched tool calls, and the formatting rule are fixes found only in the Fable 5.1 guide, but they do no harm on other models. The four-field request shape (goal, context, scope, done) cuts back-and-forth and off-target results no matter the model.
 

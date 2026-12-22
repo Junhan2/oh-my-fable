@@ -72,9 +72,9 @@ Neither changes anything on its own; run both when tidying a setup.
 
 ### When do I use high-goal mode (`/fable-moonshot`)?
 
-When you want a result several times or generations better, not a bit better, and that result can be measured or compared: a number such as speed, cost or error rate, the quality of a page or a text, or a problem that keeps coming back. For small, clear fixes, ask as usual.
+When you want something people look at or read, such as a page, a text or a plan, to be in another league and not just a bit better. That is where the tests showed the large gains. It also takes numbers such as speed or cost and problems that keep coming back, but where there is a score, the words "10,000x" alone gave a similar result. For small, clear fixes, ask as usual.
 
-`/fable-moonshot <request>` runs one request this way; `/fable-moonshot on` keeps it on for every session. While it is on, the status line of a new session ends with `high-goal mode on`, runs take longer and use more of your limit. The rules are in [How it works](how-it-works.en.md#high-goal-mode).
+`/fable-moonshot <request>` runs one request this way, and so does a request that says "10,000x better" or "best in the world"; `/fable-moonshot on` keeps it on for every session. While it is on, the status line of a new session ends with `high-goal mode on`, runs take longer and use more of your limit. The rules are in [How it works](how-it-works.en.md#high-goal-mode).
 
 ### Does it work on Opus 5.6?
 

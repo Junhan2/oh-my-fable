@@ -71,7 +71,7 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 | Command | When | What it does |
 |---|---|---|
 | `/fable` | a request is short or vague | shows the request with goal, context, scope and done filled in, then runs it |
-| `/fable-moonshot` | you want a result several times or generations better, not a bit better | takes the limit of what is possible as the target and reports the best result actually measured. `on`/`off` switches it for every session |
+| `/fable-moonshot` | you want a result several times or generations better, not a bit better | aims at the limit of what is possible, takes on an independent rival before a blind judge and hands over the best version. `on`/`off` switches it for every session |
 | `/fable-status` | you wonder what is in effect | one table with version, where the rules live, mode and effort. Changes nothing |
 | `/fable-audit` | you want to know what your rules are missing | checks CLAUDE.md and rules files against the guide. Read-only |
 | `/fable-setup` | you want to change a default (optional) | moves the rules, pins a mode, checks for conflicting rules |
@@ -79,14 +79,23 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 ### High-goal mode
 
 ```
-/fable-moonshot make the report build 10,000x faster
+/fable-moonshot make this landing page 10,000x better
 ```
 
-"A bit faster" ends at the first small fix. A goal that no small fix can reach makes Claude question the design. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
+"A bit better" ends at the first small fix. A goal that no small fix can reach makes Claude think again from the start. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
 
-The goal is set high, but Claude does not judge it. The starting value is measured first, and a benchmark, a test that has been seen to fail, or a subagent that took no part in the work decides. When the goal is out of reach, you get the best measured result and the limit that stopped it. It also works for designs and texts that no number can measure. A plain "make it 10,000x faster" is enough for Claude to switch to it. To keep it on, `/fable-moonshot on`; to stop, `off`.
+The goal is set high, but whoever makes the result does not judge it. A benchmark or a test decides where a number can. For work that people judge, such as a page, a text or a plan, another subagent makes a rival from the same material, and a judge who does not know which is which compares the two. When the goal is out of reach, you get the best result and the limit that stopped it.
 
-Runs take longer and use more of your limit. Measured on one task, the median result was 2 to 4 times faster than after a plain "make it faster", at about 2.3 times the cost, and a run took 5 to 12 minutes instead of just over one ([how it was measured](docs/how-it-works.en.md#high-goal-mode)).
+It also switches on without the command, when you say "10,000x better", "best in the world" or "several generations ahead". To keep it on, `/fable-moonshot on`; to stop, `off`.
+
+Compared blind with the same request where only the words "10,000x" were added (Opus 5.6, [how it was measured](docs/how-it-works.en.md#high-goal-mode)):
+
+| Work | This mode won | Cost of a run | Time of a run |
+|---|---|---|---|
+| Page | 24 of 24 | $0.81 → $6.01 | 5.8 min → 22 min |
+| Text | 139 of 144 | $0.18 → $0.97 | 18 s → 2.5 min |
+| Plan | 43 of 48 | $0.39 → $1.99 | 1.5 min → 6.6 min |
+| A number such as speed | no difference | $0.64 → $0.68 | 7.9 min → 6.9 min |
 
 ## What happens automatically
 
