@@ -1,1 +1,1 @@
-2.9.0: Background sessions get their own rules instead of the interactive ones; progress updates follow the session's mode; block N also arrives when /effort raises the level mid-session; web-fetch and compacted subagents get the subagent rules. Rules file users: run /fable-setup refresh. Full list: CHANGELOG.md in the repo
+2.10.0: Opus 5.6 and Sonnet 5.6 support, and /fable-moonshot, a high-goal mode that aims far past a request and reports the best result actually measured (/fable-moonshot on keeps it on). Nothing to refresh. Full list: CHANGELOG.md in the repo

@@ -4,6 +4,32 @@ What changed in each version, newest first. The first session after an update al
 
 To update: `claude plugin update oh-my-fable@oh-my-fable`, then start a new session.
 
+## 2.10.0
+
+Follows Anthropic's guidance for Opus 5.6 and Sonnet 5.6 (2026-12-21) and adds a high-goal mode.
+
+**Added**
+- `/fable-moonshot <request>`, a high-goal mode for "10,000x better" or "several generations ahead". It takes the limit of what is possible as the goal, measures the starting value first, lets a benchmark, a test that has been seen to fail or a subagent that took no part in the work decide, and reports the best result actually measured with the limit that stopped it. It never lowers the goal or changes the measure to call it met, and it does not widen what may be touched. The approach comes from Lauren Tan's "your prompts should feel a little delusional" and from Felix Rieseberg and Addy Osmani at Anthropic; `skills/fable-moonshot/references/sources.md` names the source of each rule. In one test on Opus 5.6 its median result was 2 to 4 times faster than that of a plain "make it faster", at about 2.3 times the cost.
+- `/fable-moonshot on` and `off` switch it for every session: the hook then adds a short version (`hooks/moonshot.md`) at session start, under every delivery, and the status line says `high-goal mode on`. The switch is `"moonshot": true` in the global `oh-my-fable.json`; a project file cannot set it. Off by default. `/fable-status` shows it.
+- `/fable` can add three texts from the 5.6 guides: R (keep research focused; Opus 5.6 and Sonnet 5.6, only when the answer should be quick or cheap), S (`Make visuals look better.`; Opus 5.6, for work that should look finished) and T (complete final reports; Sonnet 5.6, in place of block P).
+- `/fable-audit` lists Opus 5.6 and Sonnet 5.6 notes N26 to N34, among them the CLAUDE.md lines Anthropic suggests for limiting how much Opus 5.6 checks and for not stopping when another agent objects.
+- The weekly guide check also covers the two new guides.
+
+**Changed**
+- The always-on rules gained no 5.6 text. The Opus 5.6 guide says to keep the prompts that work on Opus 5.5 and that Claude Code does not need the guide's own texts. `skills/fable/references/prompt-blocks.md` lists what was left out and why.
+- Block E (progress updates) now opens with the two sentences the Opus 5.6 and Sonnet 5.6 guides share. They ask for the plan first and name the moments for an update: a major new part of the work, a changed plan, something slow. Background sessions get the updates sentence and the recap instead of "Every few tool calls, give the user a one-line update on where things stand."
+- `/fable` names the outcome and leaves the method open, writes down why the user wants it, and says how much checking is enough where that is not obvious, as Anthropic's posts on Opus 5.6 and on agent harnesses advise. A request with a huge multiplier keeps that number and is carried out with the high-goal rules.
+- On Opus 5.6 and Opus 5.5, `/fable` skips the ASD-STE100 sentence of block P: Claude Code's prompt audit found that it makes their writing stiffer.
+- Model names and effort defaults across the docs and skills: Opus 5.6 and Sonnet 5.6 start at `medium`, and a level saved for a 5.5 model does not carry over (Claude Code 2.1.354).
+
+**Fixed**
+- The request card files Haiku 5.5's search text under the added lines instead of the last field.
+- The stored headings of the Sonnet 5.5 guide match the live page again (issue #11); the quoted sentences had not changed.
+
+**If you use a copy of the rules**
+- Rules file (`v4`) and `hooks/rules-file-unattended.md`: nothing to do. Neither changed, and the hook adds the new progress wording by itself.
+- CLAUDE.md section: it keeps the earlier wording of block E, which still works. Run `/fable-setup claude-md` if you want the new one.
+
 ## 2.9.0
 
 Brings the plugin in line with Anthropic's prompting guides as of 2026-12-11 and with how Claude Code runs background sessions.

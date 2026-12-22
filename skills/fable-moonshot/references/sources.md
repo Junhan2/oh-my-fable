@@ -21,4 +21,8 @@ Read 2026-12-22. The wording in `SKILL.md` and `hooks/moonshot.md` is the plugin
 - The failure to expect is a claim nobody checked. In [one developer's three runs](https://goremy.ai/blog/articles/delusional-prompting-ambitious-agent-goals)
   an agent reported a 13.7x advantage over another app; a fair rerun on production builds gave 2.8x. That is why the
   skill asks for the baseline first, a check that has been seen to fail, and a report of the best measured result.
+- This plugin's own test (2026-12-22, Opus 5.6 at `medium`, Claude Code 2.1.354): one slow report script, three plain "make it
+  faster" requests against five with the skill. On two files the runs never saw, every skill result was faster than every plain one
+  (CPU time 0.9 to 1.2 s against 1.7 to 2.7 s, and 0.5 to 0.7 s against 1.2 to 2.2 s) at 2.3 times the cost. One task, and it
+  does not separate the size of the goal from the other rules (measuring first, when to stop).
 - It is the wrong tool for small, clear changes, for work whose result cannot be measured or compared, and when usage is tight.

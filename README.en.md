@@ -71,9 +71,22 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 | Command | When | What it does |
 |---|---|---|
 | `/fable` | a request is short or vague | shows the request with goal, context, scope and done filled in, then runs it |
+| `/fable-moonshot` | you want a result several times or generations better, not a bit better | takes the limit of what is possible as the target and reports the best result actually measured. `on`/`off` switches it for every session |
 | `/fable-status` | you wonder what is in effect | one table with version, where the rules live, mode and effort. Changes nothing |
 | `/fable-audit` | you want to know what your rules are missing | checks CLAUDE.md and rules files against the guide. Read-only |
 | `/fable-setup` | you want to change a default (optional) | moves the rules, pins a mode, checks for conflicting rules |
+
+### High-goal mode
+
+```
+/fable-moonshot make the report build 10,000x faster
+```
+
+"A bit faster" ends at the first small fix. A goal that no small fix can reach makes Claude question the design. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
+
+The goal is set high, but Claude does not judge it. The starting value is measured first, and a benchmark, a test that has been seen to fail, or a subagent that took no part in the work decides. When the goal is out of reach, you get the best measured result and the limit that stopped it. It also works for designs and texts that no number can measure. A plain "make it 10,000x faster" is enough for Claude to switch to it. To keep it on, `/fable-moonshot on`; to stop, `off`.
+
+Runs take longer and use more of your limit. Measured on one task, the median result was 2 to 4 times faster than after a plain "make it faster", at about 2.3 times the cost, and a run took 5 to 12 minutes instead of just over one ([how it was measured](docs/how-it-works.en.md#high-goal-mode)).
 
 ## What happens automatically
 
@@ -85,9 +98,9 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 
 ## Supported models
 
-Built for Opus 5.5 (Claude Code's current default model), Fable 5.2 and Fable 5.1. It works the same on Sonnet 5.5, Haiku 5.5, Opus 5 and Sonnet 5. What differs per model is in [How it works](docs/how-it-works.en.md#model-differences).
+Built for Opus 5.6 (Claude Code's current default model), Sonnet 5.6, Fable 5.2 and Fable 5.1. It works the same on Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5 and Sonnet 5. What differs per model is in [How it works](docs/how-it-works.en.md#model-differences).
 
-One hook and four skills apply the fixes from Anthropic's official [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1), [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), and [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5), the guide the Opus 5.5 guide names as its own starting point. The wording stays almost word-for-word from the source.
+One hook and five skills apply the fixes from Anthropic's official [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), [Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1), [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), and [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5), the guide the Opus 5.5 guide names as its own starting point. The wording stays almost word-for-word from the source.
 
 ## Learn more
 
