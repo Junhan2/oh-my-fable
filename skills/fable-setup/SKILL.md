@@ -41,7 +41,7 @@ steps for the user, so prefer asking over leaving something for them to do by ha
    - `Unattended` · always adds the three unattended paragraphs ("the user is not watching", the early-stop list, and the ordinary-obstacle lines), even in the terminal
 
 Effort is not a question. Show this one line with the questions, in the user's language: "Effort is not written by
-this skill. Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 start at medium (their Claude Code default), Fable 5.1 and the other models at
+this skill. Opus 5.6, Sonnet 5.6, Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 start at medium (their Claude Code default), Fable 5.1 and the other models at
 high. To save a level for the model you are on: /effort <level> then Enter (saved per model in modelSettings); s
 applies it to this session only."
 
@@ -60,7 +60,7 @@ Ask in the user's language.
 ```json
 {"enabled": true, "mode": "auto", "delivery": "hook"}
 ```
-If the write is refused, print the JSON and path; defaults apply without a file.
+Keep any other key already in the file (`moonshot` is `/fable-moonshot`'s switch). If the write is refused, print the JSON and path; defaults apply without a file.
 
 **Rules text** = `always-on.md`; when unattended, the text of `rules-file-unattended.md` below its marker line (the
 unattended paragraphs after the heading, block E cut to its recap sentence). English regardless of the user's language.
@@ -87,7 +87,7 @@ delivery. Only the CLAUDE.md section is static.
 
 **Effort**: write nothing. If the user passed `medium` or `high`, print exactly this, translated: "Run /effort <level>
 and press Enter to save it for the model you are on (s = this session only). A top-level effortLevel in
-~/.claude/settings.json is ignored by Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 and newer models, which is why this skill no longer writes it." If the env var
+~/.claude/settings.json is ignored by Opus 5.6, Sonnet 5.6, Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 and newer models, which is why this skill no longer writes it." If the env var
 `CLAUDE_CODE_EFFORT_LEVEL` is set, say in one line that it beats every saved level.
 
 **Copies are snapshots.** A rules file or CLAUDE.md section is the text at install time. The rules file carries a

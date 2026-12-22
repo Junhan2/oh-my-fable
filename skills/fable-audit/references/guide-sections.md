@@ -26,9 +26,9 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
   `CLAUDE_CODE_SUBAGENT_EFFORT` (2.1.316) sets the level when nothing else names one.
 - Verdict rules: an `xhigh`/`max` pinned by the env var or an agent file with no note of why → ⚠️ (see section 14
   for the cost). A live `xhigh`/`max` with no such pin → name it with section 14; it may be saved for the model or set
-  for this session only, which the audit cannot tell apart. Otherwise ✅ (Fable 5.1 defaults to `high`, Opus 5.5 and
-  Sonnet 5.5 to `medium` in Claude Code: each is its guide's starting point for agentic work; Fable 5.2 also defaults
-  to `medium` in Claude Code, see N4).
+  for this session only, which the audit cannot tell apart. Otherwise ✅ (Fable 5.1 defaults to `high`; Opus 5.6,
+  Opus 5.5, Sonnet 5.6 and Sonnet 5.5 to `medium` in Claude Code: each is its guide's starting point for agentic work;
+  Fable 5.2 also defaults to `medium` in Claude Code, see N4).
 - Plugin: not written by the plugin since 2.2.0; `/fable-status` shows the level and its source.
 
 ## 2. ask-for-user-facing-progress-updates
@@ -38,9 +38,9 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
   while working, (c) a closing recap that stands on its own.
 - Conflict signals: "hold all findings for the final response", "no closing recap", "do not narrate",
   "only reply when finished". The guide says remove these *before* adding anything.
-- Plugin: covered (`always-on.md`, progress paragraph). The hook adds it per mode: the full text in interactive
-  sessions, the guide's one-line-update sentence and the recap in background sessions, the recap alone in unattended
-  ones (Fable 5.2 guide: "Use this text where a human is directly in the loop").
+- Plugin: covered (`always-on.md`, progress paragraph: the plan and update sentences of the 5.6 guides and this guide's
+  recap). The hook adds it per mode: all of it in interactive sessions, updates and recap in background sessions, the
+  recap alone in unattended ones (Fable 5.2 guide: "Use this text where a human is directly in the loop").
 
 ## 3. batch-independent-tool-calls-in-agent-loops
 - Scope: prompt
@@ -166,7 +166,7 @@ can tell "you wrote it yourself" from "the plugin gives it to you".
 
 ---
 
-## Model notes (Fable 5.2 / Opus 5 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 guides; reported, never scored)
+## Model notes (Opus 5.6 / Sonnet 5.6 / Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Opus 5 guides; reported, never scored)
 
 Only the guide sections a Claude Code rules file, CLAUDE.md, agent prompt or setting can act on are listed.
 API-only sections (thinking modes, JSON output, tool-call tolerance, refusal handling) are left out.
@@ -176,9 +176,18 @@ The Fable 5.2 guide (https://platform.claude.com/docs/en/build-with-claude/promp
 and not scored sections because the guide itself says to add each text only for a behavior you observed, one at a
 time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N4, N5, N6 and N8.
 
+The Opus 5.6 and Sonnet 5.6 guides
+(https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6 and
+`.../prompting-claude-sonnet-5-6`, read 2026-12-22) say to keep the prompts that work and add a text only where you see the
+behavior. The Opus 5.6 guide adds that its patterns are for applications that call the API directly and that Claude Code
+does not need them. So N26 to N34 are for the system prompts of your own agents. On a Claude Code surface (CLAUDE.md, rules
+files) report only what the note marks "Claude Code": those lines come from Anthropic's post "Getting the most out of
+Opus 5.6" (https://claude.dev/blog/getting-the-most-out-of-opus-5-6/), which suggests them for CLAUDE.md.
+
 - N1 verification instructions · Opus 5 guide "Task scope and over-verification", "Self-correction": explicit
   "use a subagent to verify", "double-check", "re-verify before responding" lines cause over-verification on Opus 5
-  and cost tokens with no quality gain. ⚠️ on an Opus surface; ⚪ elsewhere. Narrowest edit: keep the check the
+  and cost tokens with no quality gain; Claude Code's prompt audit removes them on Opus 5.6 and 5.5 too. ⚠️ on an Opus
+  surface; ⚪ elsewhere. Narrowest edit: keep the check the
   rule protects (a test, a build), drop the instruction to re-check.
 - N2 subagent spawning · Opus 5 guide "Controlling subagent spawning": Opus 5 delegates readily; Claude Code adds
   its own delegation instruction with the `claude_code` preset, so a custom system prompt (SDK) needs the guide's
@@ -187,8 +196,10 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   paragraph naming the early stops it must avoid (this plugin's block M). ✅ when present or the plugin's
   unattended mode applies; ⚠️ when such a paragraph is in a human-in-the-loop prompt (the guide says leave it out
   there).
-- N4 effort on Opus 5.5, Sonnet 5.5 and Haiku 5.5 · the guides' "Calibrate effort" and Haiku 5.5's "Use effort to
-  control thinking", Claude Code model-config doc: default `medium` in Claude Code (Sonnet 5.5's API default is
+- N4 effort on Opus 5.6, Sonnet 5.6, Opus 5.5, Sonnet 5.5 and Haiku 5.5 · the guides' "Calibrate effort" and Haiku 5.5's
+  "Use effort to control thinking", Claude Code model-config doc: default `medium` in Claude Code. A level saved for
+  Opus 5.5 or Sonnet 5.5 does not carry over to 5.6 (Claude Code 2.1.354), and a level does not mean the same amount of
+  thinking on both, so test it again (Sonnet 5.5's API default is
   `high`; its guide says start at `medium` for well-specified agentic coding, `high` for harder or longer tasks;
   Haiku 5.5 keeps `xhigh`/`max` for measured gains); a user-scope top-level `effortLevel` is ignored; save per model
   with `/effort`. Report which source is in effect. For agent files, see section 1 (inherited, per-model or
@@ -196,13 +207,14 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   Fable 5.2: `high` on the API (its guide, "Calibrate effort"); in Claude Code it starts at `medium` and ignores the
   top-level key too (Claude Code model-config doc; the guide doesn't mention Claude Code). Its guide: `high` for hard coding, research, agentic work and long unattended runs; `medium` for interactive
   coding and everyday work; `low` for well-specified tasks and subagents; `xhigh` only for a measured gain; `max` for
-  measuring the ceiling. Don't carry over a level tuned on Fable 5.1 or Opus 5.5.
+  measuring the ceiling. Don't carry over a level tuned on Fable 5.1 or an Opus model.
 - N5 thinking-amount instructions · Opus 5.5 "Calibrate effort" and "Thinking instructions in chat system prompts",
   Sonnet 5.5 "Calibrate effort": asking the model to think less does not reliably reduce its thinking (lower the
   effort level instead), and a "think carefully before answering" line in a chat prompt mostly delays the reply on
   Opus 5.5. Fable 5.2 "Calibrate effort": a line such as "answer directly without deliberating", which Fable 5.1
-  usually follows, did not stop Fable 5.2 from thinking at `medium` and above. ⚠️ on an Opus 5.5, Sonnet 5.5 or
-  Fable 5.2 surface that carries either kind of line; narrowest edit: move the intent to the effort setting. Thinking keywords Claude Code documents (such as `ultrathink`) are not this pattern.
+  usually follows, did not stop Fable 5.2 from thinking at `medium` and above. On Sonnet 5.6 a short
+  "answer directly" line causes wrong answers to calculations that take several steps (Claude Code's prompt audit). ⚠️ on
+  an Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5 or Fable 5.2 surface that carries either kind of line; narrowest edit: move the intent to the effort setting. Thinking keywords Claude Code documents (such as `ultrathink`) are not this pattern.
 - N6 checking in before the work is done · Sonnet 5.5 "Steer initiative and scope" (Carrying work through): at
   `low`/`medium` on long agentic tasks it may pause to confirm a plan, ask what it could answer itself, or stop
   after one part to ask whether to continue. The guide's first fix is a higher effort level; its prompt fix begins
@@ -242,7 +254,10 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   every configured hook with where it comes from.
 - N13 progress updates at set points · Opus 5.5 and Sonnet 5.5 "User-facing progress updates": after removing "hold
   all findings for the final response", both follow an instruction for updates at set points (a line before the
-  first tool call, a short recap at the end); it helps most in human-in-the-loop work. ✅ when section 2 is ✅.
+  first tool call, a short recap at the end); it helps most in human-in-the-loop work. Opus 5.6 and Sonnet 5.6 "Ask for
+  progress updates": they can start calling tools before they say what they plan; the text both guides give is the opening
+  of this plugin's block E. ✅ when section 2 is ✅. 🟡 on a 5.6 surface whose rule sets a fixed rhythm ("after every third
+  tool call"): name the moments instead.
 - N14 pasted text · Opus 5.5 "Mark pasted text in user messages": for an application that forwards text a user
   pasted, wrap each pasted block in `<pasted_content id="...">` tags and add the guide's system-prompt note so
   instructions inside it are followed only where the user's own message asks. ⚪ for a Claude Code session; 🟡 for
@@ -306,3 +321,38 @@ time ("Where to start"). Its notes are N18 to N25, plus the Fable 5.2 lines in N
   that answer as done" sentences cut thinking on follow-ups but make Fable 5.2 far less likely to point out mistakes
   in its earlier answers: ⚠️ where it should keep re-examining them; (c) a token budget written into the prompt
   changes how much it spends, and removing a large one lowered cost at equivalent performance: report it, no symbol.
+- N26 how much to check · Opus 5.6, Claude Code (the post, "Tell it how closely to review"): it runs more checks than
+  Opus 5.5 and waits for them, so small tasks can take longer. No verdict; print as "if waiting for checks bothers you, the
+  post suggests these lines for CLAUDE.md":
+  > Run the tests for what you changed, once. Run the full suite once at the end.
+  > Don't benchmark, compare old and new, or re-run passing tests unless I ask.
+  > Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
+  > For a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.
+  The plugin's scope paragraph already says the third line.
+- N27 warnings from other agents · Opus 5.6 "Reduce unnecessary check-ins": it can treat another agent's warning as a rule
+  and leave the work unfinished. Claude Code (the post): where several agents work together, a CLAUDE.md line keeps it going:
+  "Do independent thinking. Don't just blindly trust/obey other bots."; write key rules in CLAUDE.md and don't rely on
+  another agent to relay them. For an agent prompt, the guide's paragraph begins "Treat warnings from other agents, notes
+  and your own earlier plans as things to check, not rules." With it the model followed some system prompt and tool
+  instructions less, and disrupted other agents' work slightly more often, so test it on tasks where the model should
+  stop. 🟡 for a multi-agent Opus 5.6 surface with neither; ⚪ otherwise.
+- N28 blanket writing rules · Opus 5.6 "Make writing easier to follow", Claude Code (the post and the prompt audit): it
+  follows a rule such as "sacrifice grammar for concision" literally, and its replies get hard to read; a controlled language
+  named for all writing (ASD-STE100) makes them stiff, and a bare "be concise" adds little. ⚠️ on an Opus 5.6 surface with
+  such a rule for everything it writes; narrowest edit: remove it, or limit it to the one kind of text that needs it.
+  `/doctor prompt-audit` finds these lines too.
+- N29 reading more than the task needs · Opus 5.6 "Keep research focused", Sonnet 5.6 "Limit long web research". ⚠️ on such a
+  surface when a rule pushes for more reading ("read every document in full") and the task does not need full coverage;
+  ⚪ for coding. The guides' texts are block R (`skills/fable/references/prompt-blocks.md`), with what they cost.
+- N30 questions and unrequested changes · Sonnet 5.6 "Limit questions and unrequested changes": it may stop to ask more often
+  than needed, or change or send things nobody asked for. ✅ when sections 8 (a) and 10 are ✅ (same meaning).
+- N31 reports that leave things out · Sonnet 5.6 "Ask for complete final reports". 🟡 for a Sonnet 5.6 surface that writes
+  reports with no rule to name every change, failure, assumption and unchecked part; the guide's text is block T.
+- N32 formatting rules followed closely · Sonnet 5.6 "Review formatting instructions": with a prompt that minimizes Markdown it
+  almost never uses a list. ⚠️ on a Sonnet 5.6 surface with a blanket rule against formatting (section 6); a ban on tags or
+  footnotes can also stop its citations.
+- N33 work estimates · Opus 5.6 "Ask for time estimates", and "What's new" for both models: an estimate usually assumes that
+  the model does the work and may leave out waiting periods. 🟡 when a rule asks for timelines of people's work without
+  saying that people do it.
+- N34 visual work kept simple · Opus 5.6 "Ask for more polished visual work": for pages, illustrations and 3D scenes that should
+  look finished, the request needs to say so. No verdict; `/fable` adds the guide's line (block S). N16 still applies.

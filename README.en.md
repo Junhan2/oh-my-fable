@@ -71,9 +71,31 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 | Command | When | What it does |
 |---|---|---|
 | `/fable` | a request is short or vague | shows the request with goal, context, scope and done filled in, then runs it |
+| `/fable-moonshot` | you want a result several times or generations better, not a bit better | aims at the limit of what is possible, takes on an independent rival before a blind judge and hands over the best version. `on`/`off` switches it for every session |
 | `/fable-status` | you wonder what is in effect | one table with version, where the rules live, mode and effort. Changes nothing |
 | `/fable-audit` | you want to know what your rules are missing | checks CLAUDE.md and rules files against the guide. Read-only |
 | `/fable-setup` | you want to change a default (optional) | moves the rules, pins a mode, checks for conflicting rules |
+
+### High-goal mode
+
+```
+/fable-moonshot make this landing page 10,000x better
+```
+
+"A bit better" ends at the first small fix. A goal that no small fix can reach makes Claude think again from the start. The idea is Lauren Tan's: ["your prompts should feel a little delusional"](https://x.com/poteto/status/2126754224843473374).
+
+The goal is set high, but whoever makes the result does not judge it. A benchmark or a test decides where a number can. For work that people judge, such as a page, a text or a plan, another subagent makes a rival from the same material, and a judge who does not know which is which compares the two. When the goal is out of reach, you get the best result and the limit that stopped it.
+
+It also switches on without the command, when you say "10,000x better", "best in the world" or "several generations ahead". To keep it on, `/fable-moonshot on`; to stop, `off`.
+
+Compared blind with the same request where only the words "10,000x" were added (Opus 5.6, [how it was measured](docs/how-it-works.en.md#high-goal-mode)):
+
+| Work | This mode won | Cost of a run | Time of a run |
+|---|---|---|---|
+| Page | 24 of 24 | $0.81 → $6.01 | 5.8 min → 22 min |
+| Text | 139 of 144 | $0.18 → $0.97 | 18 s → 2.5 min |
+| Plan | 43 of 48 | $0.39 → $1.99 | 1.5 min → 6.6 min |
+| A number such as speed | no difference | $0.64 → $0.68 | 7.9 min → 6.9 min |
 
 ## What happens automatically
 
@@ -85,9 +107,9 @@ It shows a request with goal, context, scope, and done criteria filled in, then 
 
 ## Supported models
 
-Built for Opus 5.5 (Claude Code's current default model), Fable 5.2 and Fable 5.1. It works the same on Sonnet 5.5, Haiku 5.5, Opus 5 and Sonnet 5. What differs per model is in [How it works](docs/how-it-works.en.md#model-differences).
+Built for Opus 5.6 (Claude Code's current default model), Sonnet 5.6, Fable 5.2 and Fable 5.1. It works the same on Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5 and Sonnet 5. What differs per model is in [How it works](docs/how-it-works.en.md#model-differences).
 
-One hook and four skills apply the fixes from Anthropic's official [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1), [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), and [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5), the guide the Opus 5.5 guide names as its own starting point. The wording stays almost word-for-word from the source.
+One hook and five skills apply the fixes from Anthropic's official [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), [Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1), [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), and [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5), the guide the Opus 5.5 guide names as its own starting point. The wording stays almost word-for-word from the source.
 
 ## Learn more
 

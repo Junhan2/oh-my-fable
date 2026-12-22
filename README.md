@@ -71,9 +71,31 @@ claude plugin install oh-my-fable@oh-my-fable
 | 명령 | 언제 | 하는 일 |
 |---|---|---|
 | `/fable` | 요청이 짧거나 막연할 때 | 목표·맥락·범위·완료 기준을 채운 요청을 보여 주고 바로 실행 |
+| `/fable-moonshot` | 조금이 아니라 몇 배, 몇 세대 앞선 결과를 원할 때 | 가능한 한계를 목표로 잡고, 따로 만든 경쟁작과 겨뤄 가장 좋은 결과를 냄. `on`/`off`로 모든 세션에 켜고 끔 |
 | `/fable-status` | 지금 뭐가 켜져 있는지 궁금할 때 | 버전, 규칙 위치, 모드, effort를 표 하나로 보여 줌. 아무것도 바꾸지 않음 |
 | `/fable-audit` | 내 규칙에 가이드의 무엇이 빠졌는지 볼 때 | CLAUDE.md와 규칙 파일을 가이드와 대조. 읽기만 함 |
 | `/fable-setup` | 기본값을 바꾸고 싶을 때(선택) | 규칙 위치 옮기기, 모드 고정, 기존 규칙과의 충돌 점검 |
+
+### 높은 목표 모드
+
+```
+/fable-moonshot 이 소개 페이지 10000배 더 좋게 만들어줘
+```
+
+"조금 더 좋게"는 첫 번째 작은 수정에서 끝납니다. 작은 수정으로는 닿을 수 없는 목표를 주면 처음부터 다시 생각합니다. Lauren Tan의 ["프롬프트는 조금 망상처럼 들려야 한다"](https://x.com/poteto/status/2126754224843473374)에서 가져온 방식입니다.
+
+목표는 크게 잡되 판정은 만든 쪽에 맡기지 않습니다. 숫자로 잴 수 있는 일은 벤치마크나 테스트가 가립니다. 화면, 글, 기획처럼 사람이 보고 판단하는 일은 다른 서브에이전트가 같은 자료로 따로 만든 경쟁작과 나란히 놓고, 누가 만들었는지 모르는 심사자가 가립니다. 목표에 못 닿으면 가장 좋았던 결과와 막은 한계를 그대로 보고합니다.
+
+명령 없이 "10000배 더 낫게", "끝판왕으로", "몇 세대 앞선 수준으로"라고만 해도 켜집니다. 항상 켜 두려면 `/fable-moonshot on`, 끄려면 `off`.
+
+같은 요청에 "10000배"라는 말만 넣은 결과와 눈가림으로 비교했습니다(Opus 5.6, [잰 방법](docs/how-it-works.md#높은-목표-모드)).
+
+| 하는 일 | 이 모드가 이긴 횟수 | 한 번 비용 | 한 번 시간 |
+|---|---|---|---|
+| 화면 | 24번 중 24번 | $0.81 → $6.01 | 5.8분 → 22분 |
+| 글 | 144번 중 139번 | $0.18 → $0.97 | 18초 → 2.5분 |
+| 기획 | 48번 중 43번 | $0.39 → $1.99 | 1.5분 → 6.6분 |
+| 속도 같은 숫자 | 차이 없음 | $0.64 → $0.68 | 7.9분 → 6.9분 |
 
 ## 자동으로 되는 것
 
@@ -85,9 +107,9 @@ claude plugin install oh-my-fable@oh-my-fable
 
 ## 지원 모델
 
-Opus 5.5(지금 Claude Code의 기본 모델), Fable 5.2, Fable 5.1을 기준으로 만들었습니다. Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5에서도 그대로 씁니다. 모델마다 무엇이 다른지는 [작동 원리](docs/how-it-works.md#모델별-차이)에 있습니다.
+Opus 5.6(지금 Claude Code의 기본 모델), Sonnet 5.6, Fable 5.2, Fable 5.1을 기준으로 만들었습니다. Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5에서도 그대로 씁니다. 모델마다 무엇이 다른지는 [작동 원리](docs/how-it-works.md#모델별-차이)에 있습니다.
 
-Anthropic 공식 문서 [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1), [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), 그리고 Opus 5.5 가이드가 출발점으로 지정한 [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)의 처방을 훅 하나와 스킬 네 개에 담았습니다. 문구는 원문을 거의 그대로 씁니다.
+Anthropic 공식 문서 [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), [Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1), [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), 그리고 Opus 5.5 가이드가 출발점으로 지정한 [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)의 처방을 훅 하나와 스킬 다섯 개에 담았습니다. 문구는 원문을 거의 그대로 씁니다.
 
 ## 더 알아보기
 

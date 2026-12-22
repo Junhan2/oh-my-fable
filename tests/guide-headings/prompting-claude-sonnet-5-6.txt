@@ -1,0 +1,23 @@
+## Where to start
+## Calibrate effort
+## Migrate from thinking off
+### Reduce thinking
+### Speed up memory recall
+### Show text before tool calls
+## Limit questions and unrequested changes
+## Limit long web research
+## Reduce pauses in computer use
+## Speed up webpage edits
+## Ask for progress updates
+## Ask for complete final reports
+## Save progress to memory
+## Use compaction on long tasks
+### Keep file paths in summaries
+### Keep early details in summaries
+### Hide summaries from end users
+## Reduce calls to removed tools
+## Reinforce system prompt rules
+## Restore missing citations
+## Review formatting instructions
+## Handle safeguard refusals
+## More on Claude Sonnet 5.6

@@ -25,6 +25,9 @@ context() {
 check "session start, interactive" "$(context cli)"
 check "session start, background" "$(context cli "$TMP/job")"
 check "session start, unattended" "$(context sdk-cli)"
+printf '{"moonshot": true}' > "$TMP/cfg/oh-my-fable.json"
+check "session start, background, high-goal mode on" "$(context cli "$TMP/job")"
+rm -f "$TMP/cfg/oh-my-fable.json"
 check "subagent start (hooks/subagent.md)" "$(wc -c < "$ROOT/hooks/subagent.md" | tr -d ' ')"
 # block N arrives on its own, from the PostToolUse hook: the whole JSON line is counted, which is more than its text
 check "first tool call at xhigh or max (block N)" "$(printf '{"hook_event_name":"PostToolUse","session_id":"c1"}' | \

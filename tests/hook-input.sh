@@ -55,28 +55,28 @@ out="$(run '{"hook_event_name":"SessionStart","source":"compact","agent_id":"a1"
 expect "agent_id without agent_type (in-process teammate) still gets the main rules" "$out" has "$MAIN"
 
 # ---- modes: block E and the unattended paragraphs per session
-E_OPEN="Before you start, say in a line"
-E_RECAP="Close with a short recap"
-E_BG="Every few tool calls, give the user a one-line update"
+E_OPEN="Before you start, tell the user in a sentence or two what you plan to do."
+E_UPDATES="While you work, give the user a short update alongside your next tool call"
+E_RECAP="Close with a short recap that stands on its own"
 U_SENT="The user is not watching in real time"
 BG_SENT="This session runs as a background job. The user may check in"
 START='{"hook_event_name":"SessionStart","source":"startup"}'
 setup hook-only
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
-expect "terminal session gets the full block E" "$out" has "$E_OPEN"
+expect "terminal session gets the full block E" "$out" has "$E_OPEN $E_UPDATES"
 expect "terminal session gets no unattended paragraphs" "$out" lacks "You are operating autonomously"
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "background session gets the background sentence" "$out" has "$BG_SENT"
 expect "background session does not get the 'not watching' sentence" "$out" lacks "$U_SENT"
 expect "background session keeps the rest of the unattended paragraphs" "$out" has "You may meet ordinary obstacles"
-expect "background session gets the one-line updates sentence" "$out" has "$E_BG"
+expect "background session gets the updates sentence" "$out" has "$E_UPDATES"
 expect "background session gets the recap sentence" "$out" has "$E_RECAP"
-expect "background session gets no opening-line sentence" "$out" lacks "$E_OPEN"
+expect "background session gets no plan-first sentence" "$out" lacks "$E_OPEN"
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=sdk-cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "headless entrypoint wins over CLAUDE_JOB_DIR" "$out" has "$U_SENT"
 expect "unattended session gets the recap sentence" "$out" has "$E_RECAP"
-expect "unattended session gets no opening-line sentence" "$out" lacks "$E_OPEN"
-expect "unattended session gets no one-line updates sentence" "$out" lacks "$E_BG"
+expect "unattended session gets no plan-first sentence" "$out" lacks "$E_OPEN"
+expect "unattended session gets no updates sentence" "$out" lacks "$E_UPDATES"
 printf '{"mode": "interactive"}' > "$TMP/cfg/oh-my-fable.json"
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "pinned interactive mode wins over CLAUDE_JOB_DIR" "$out" has "$E_OPEN"
@@ -93,12 +93,55 @@ out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
 expect "rules file v4, terminal: the hook adds the full block E" "$out" has "$E_OPEN"
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "rules file v4, background: the background sentence" "$out" has "$BG_SENT"
-expect "rules file v4, background: the one-line updates sentence" "$out" has "$E_BG"
+expect "rules file v4, background: the updates sentence" "$out" has "$E_UPDATES"
 # a rules file written by 2.8.0 (v3) still holds the full block E
 { sed 's/oh-my-fable:rules v4/oh-my-fable:rules v3/' "$ROOT/hooks/rules-file.md"; printf '\n'; grep "^$E_OPEN" "$ROOT/hooks/always-on.md"; } > "$TMP/cfg/rules/oh-my-fable.md"
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "rules file v3, background: no second block E" "$out" lacks "$E_RECAP"
 expect "rules file v3: the notice to refresh it" "$out" has "Run /fable-setup refresh"
+
+# ---- high-goal mode (/fable-moonshot on): the switch, and what a session gets
+MOON_TEXT="Treat a request as a high goal whenever its result can be measured or compared"
+moonshot() {   # moonshot on|off: the command the skill runs
+  env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" bash "$ROOT/hooks/session-start.sh" --moonshot "$1" 2>&1
+}
+setup hook-only
+expect "high-goal mode is off by default" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" lacks "$MOON_TEXT"
+expect "the switch says what it did" "$(moonshot on)" has "moonshot: on"
+expect "the switch creates the config file" "$(cat "$TMP/cfg/oh-my-fable.json")" is '{"moonshot": true}'
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "on: a new session gets the high-goal rules" "$out" has "$MOON_TEXT"
+expect "on: and still gets the base rules" "$out" has "$MAIN"
+expect "on: the status line says so" "$out" has "high-goal mode on"
+out="$(run '{"hook_event_name":"SubagentStart","agent_id":"a1","agent_type":"general-purpose"}')"
+expect "on: subagents do not get them" "$out" lacks "$MOON_TEXT"
+printf '{\n  "enabled": true,\n  "mode": "interactive"\n}\n' > "$TMP/cfg/oh-my-fable.json"
+moonshot on >/dev/null; moonshot off >/dev/null; moonshot on >/dev/null
+out="$(cat "$TMP/cfg/oh-my-fable.json")"
+expect "the switch keeps the other keys" "$out" has '"mode": "interactive"'
+expect "the switch writes its key once" "$(printf '%s' "$out" | grep -o moonshot | grep -c .)" is 1
+if command -v jq >/dev/null 2>&1; then
+  expect "the config file stays valid JSON" "$(jq -c . "$TMP/cfg/oh-my-fable.json" | tr -d '\r')" is '{"moonshot":true,"enabled":true,"mode":"interactive"}'
+fi
+moonshot off >/dev/null
+expect "off: nothing is added" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" lacks "$MOON_TEXT"
+printf 'not json' > "$TMP/cfg/oh-my-fable.json"
+expect "a file that is not JSON is left alone" "$(moonshot on)" has "not changed"
+expect "and keeps its text" "$(cat "$TMP/cfg/oh-my-fable.json")" is "not json"
+setup hook-only
+mkdir -p "$TMP/proj/.claude"; printf '{"moonshot": true}' > "$TMP/proj/.claude/oh-my-fable.json"
+expect "a project file cannot switch it on" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" lacks "$MOON_TEXT"
+setup rules-file
+moonshot on >/dev/null
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "on, rules file: the hook adds the high-goal rules" "$out" has "$MOON_TEXT"
+setup hook-only
+printf '# my own rules\n' > "$TMP/cfg/rules/oh-my-fable.md"; moonshot on >/dev/null
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "on, a user-managed rules file: only the high-goal rules" "$out" has "$MOON_TEXT"
+expect "and no base rules" "$out" lacks "Deliver what was asked"
+printf '{"moonshot": true, "enabled": false}' > "$TMP/cfg/oh-my-fable.json"
+expect "a disabled plugin adds nothing" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" empty
 
 # ---- the one-time line for the user: a welcome on a first install, the news only after an update
 setup hook-only

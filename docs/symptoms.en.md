@@ -19,6 +19,11 @@
 | Dense prose | `Please remove all mannered prose.` |
 | No lists where lists belong | replace anti-formatting rules with block I |
 | Source text copied into summaries unmarked | block J example |
+| You wanted a big improvement and it stopped at the first small fix | `/fable-moonshot` |
+| Opus 5.6 keeps running checks on a small fix | say how much to check in the done criteria ("the changed part's tests, once"); to make it standing, the CLAUDE.md lines in `/fable-audit` note N26 |
+| With several agents, it stops because another agent objects (Opus 5.6) | the CLAUDE.md line in `/fable-audit` note N27 |
+| Pages or pictures come out plain (Opus 5.6) | block S (`/fable` attaches it to work that should look finished) |
+| Replies are clipped and hard to read (Opus 5.6) | remove old writing rules such as "sacrifice grammar for concision" (`/fable-audit` note N28) |
 | Benign code request refused | on Fable 5.1: ask "Are there any bugs?"; link docs for obscure languages |
 
 Full block texts: [`skills/fable/references/prompt-blocks.md`](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md)

@@ -19,6 +19,11 @@
 | 문장이 빽빽함 | `Please remove all mannered prose.` |
 | 목록이 있어야 할 곳에 없음 | 서식 금지 규칙을 블록 I로 교체 |
 | 요약에 원문이 인용 표시 없이 섞임 | 블록 J 예시 |
+| 큰 개선을 원했는데 첫 번째 작은 수정에서 끝남 | `/fable-moonshot` |
+| Opus 5.6이 작은 수정에도 검사를 오래 돌림 | 완료 기준에 "바뀐 부분 테스트 한 번"처럼 적기. 늘 그렇게 하려면 `/fable-audit` N26의 CLAUDE.md 문장 |
+| 여러 에이전트를 함께 쓸 때, 다른 에이전트의 반대에 일을 멈춤(Opus 5.6) | `/fable-audit` N27의 CLAUDE.md 문장 |
+| 화면이나 그림이 밋밋함(Opus 5.6) | 블록 S (`/fable`이 보기 좋아야 하는 요청에 붙임) |
+| 답이 너무 짧게 잘려 읽기 어려움(Opus 5.6) | "문법보다 간결하게" 같은 옛 글쓰기 규칙을 지우기 (`/fable-audit` N28) |
 | 평범한 코드 요청이 거절됨 | Fable 5.1이면 "버그 있나요?"로 묻기, 생소한 언어는 문서 링크 |
 
 블록 원문 전체: [`skills/fable/references/prompt-blocks.md`](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md)

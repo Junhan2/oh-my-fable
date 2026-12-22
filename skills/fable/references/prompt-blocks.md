@@ -1,6 +1,8 @@
-# Fixed prompt blocks from Anthropic's prompting guides (all six pages checked against the live text 2026-12-11)
+# Fixed prompt blocks from Anthropic's prompting guides (all eight pages checked against the live text 2026-12-22)
 
-Sources: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2 (blocks O, P and Q; a separate page, the 5.1 page stays as it was) ·
+Sources: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6 and
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6 (block E's first two sentences, blocks R, S and T) ·
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2 (blocks O, P and Q; a separate page, the 5.1 page stays as it was) ·
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1 ·
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5 ·
 https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5 ·
@@ -58,17 +60,20 @@ If, while working or testing, you find a pre-existing bug, a performance concern
 First remove any line like "hold all findings for the final response". Then:
 
 ```text
-Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own, what you found, what you did, and what's next, so a reader who only sees the last message has the full picture.
+Before you start, tell the user in a sentence or two what you plan to do. While you work, give the user a short update alongside your next tool call whenever you start a major new part of the work, change your plan, or launch something slow. Close with a short recap that stands on its own, what you found, what you did, and what's next, so a reader who only sees the last message has the full picture.
 ```
 
-The Fable 5.2 guide ("Signal intent") says to use this text "where a human is directly in the loop" and that output
-tokens per task rose by roughly 20 percent with it. The plugin's hook adds it whole only in interactive sessions. In
-background sessions it adds the guide's alternative from "Update system prompt instructions", then the recap
-sentence; in unattended sessions the recap sentence alone. The alternative, verbatim:
+The first two sentences are the "Ask for progress updates" text of the Opus 5.6 and Sonnet 5.6 guides, word for word the
+same in both; the last one is the Fable guides' recap. In Anthropic's tests the two sentences added about 10 percent
+output tokens on Opus 5.6 and 8 percent on Sonnet 5.6. Up to 2.9.0 the block opened with the Fable guides' own line
+("Before you start, say in a line what you're about to do; brief updates while you work help the user follow along.",
+about 20 percent on Fable 5.2, measured on other tasks). The newer text names the moments that call for an update.
 
-```text
-Every few tool calls, give the user a one-line update on where things stand.
-```
+The plugin's hook adds all three sentences only in interactive sessions (the Fable 5.2 guide: "Use this text where a
+human is directly in the loop"), the second and third in background sessions, and the recap alone in unattended ones. The
+Fable 5.2 guide's fixed rhythm ("Every few tool calls, give the user a one-line update on where things stand."), which
+background sessions got in 2.9.0, is no longer used: Claude Code's prompt audit lists update cadences as dated text for
+the 5.6 models.
 
 ## F · Writing density (writing tasks; user message preferred)
 
@@ -218,9 +223,78 @@ earlier in the same prompt the model still merged repeated code in more than hal
 default; `/fable` attaches it only when the request asks for the structure to be improved, and writes that cleanup
 into the scope field.
 
-## Effort guidance (Fable 5.1 "Consider all effort levels"; Fable 5.2, Opus 5.5 and Sonnet 5.5 "Calibrate effort")
+## R · Focused research (request; Opus 5.6 and Sonnet 5.6, work other than coding)
 
-- Defaults: `high` on Fable 5.1, Opus 5 and Sonnet 5; `medium` on Opus 5.5 (its guide: start there). Fable 5.2 and Sonnet 5.5 default to `high` on the API. In Claude Code, Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 all start at `medium` (Claude Code's model-config doc; the guides don't mention Claude Code). Sonnet 5.5's guide says start at `medium` for well-specified agentic coding and multistep tool use and move to `high` for harder or longer tasks. Re-measure every level per model and task; effort names do not map to the same thinking across models.
+With search or document tools both models can read more than the task needs. From the Opus 5.6 guide "Keep research
+focused":
+
+```text
+Keep each tool output small. Use narrow search terms and print only the few lines or the one section you need. Widen only if the first look misses. The reader sees only your final answer, not your research, so anything you found and left out is lost to them.
+```
+
+Anthropic's tests: 10 to 33 percent lower cost on document and research tasks, slightly lower scores on web research and
+workflow evaluations; not recommended for coding. From the Sonnet 5.6 guide "Limit long web research":
+
+```text
+Search results are long and your context window is limited. Run only a few searches at a time, and write your answer once each part of the question has a good source, instead of re-checking facts you already have.
+```
+
+Anthropic's tests: no more context overflow errors, 30 percent or more fewer web calls and input tokens. `/fable` adds R
+only when the answer should be quick or cheap, because both texts can cost some quality.
+
+## S · Polished visuals (request; Opus 5.6)
+
+From the Opus 5.6 guide "Ask for more polished visual work": it keeps webpages, illustrations and 3D scenes simple unless
+asked for more. The guide puts this line in the user message that asks for the work, which is where `/fable` puts it:
+
+```text
+Make visuals look better.
+```
+
+Anthropic's tests: most visuals improved, illustrations and graphics most; about 15 to 40 percent more output tokens, and
+requests took considerably longer.
+
+## T · Complete final reports (request or system prompt; Sonnet 5.6)
+
+From the Sonnet 5.6 guide "Ask for complete final reports": it sometimes leaves important details out of a report.
+
+```text
+When you report on your work, mention every change you made and anything important that failed, that you assumed, or that you didn't read or test. Only state as fact what your tool results show. Leave out routine steps.
+```
+
+Anthropic's tests on office tasks: key facts were left out less often, and reports were about 20 to 25 percent longer.
+
+## 5.6 guide texts this plugin does not add
+
+The Opus 5.6 guide says its patterns "are for applications that call the API directly. Claude Code builds its own
+requests and prompts, so you don't need to add this page's prompts to Claude Code itself", and to keep the prompts that
+work on Opus 5.5. The Sonnet 5.6 guide says to run existing prompts first and add a text only where you see the behavior.
+So the always-on rules gained no 5.6 text; block E only changed wording. `/fable-audit` lists the rest as notes (N26 to
+N34) for agent prompts of your own.
+
+| Guide section | Why it is left out |
+|---|---|
+| Opus 5.6 "Reduce unnecessary check-ins" | blocks A, M and O cover the stops in unattended sessions. The guide measured side effects: the model followed some system prompt and tool instructions less, and disrupted other agents' work slightly more often |
+| Opus 5.6 "Speed up slow commands" | a harness reminder after each slow command. In the system prompt it saves about half as much time, and it slightly raises cost |
+| Opus 5.6 "Ask for full detail in written work" | the guide says not to add it by default (25 to 35 percent longer, 15 to 25 percent more expensive). For a legal review or a full record, copy it from the guide |
+| Opus 5.6 "Keep replies within a word limit", "Have the model work out calculations", "Keep quotes and code blocks under their bullets" | narrow cases of API applications. In Claude Code a strict limit or a number can be checked with a command: put that in the done criteria |
+| Sonnet 5.6 "Limit questions and unrequested changes" | blocks A, D and L already say it |
+| Sonnet 5.6 "Speed up webpage edits", "Reduce pauses in computer use", "Save progress to memory", compaction and citation texts | tied to one product, tool or harness setting |
+
+**Tried as always-on text for one model, and left out** (2026-12-22, `medium` effort). A separate text per model has to earn
+its place, and none of these changed the result, so every model gets the same always-on rules.
+
+| Text | Runs with / without | What happened |
+|---|---|---|
+| Opus 5.6: how much to check, from Anthropic's post on Opus 5.6 | 14 / 14, three small fixes | every fix was right either way; with the text it ran tests about 5 times per run and without it about 4, at nearly the same cost ($0.24 and $0.23) |
+| Sonnet 5.6: block T in every session instead of on request | 10 / 10, reports that had to carry 6 or 12 facts | every fact was reported in every run, either way |
+| Fable 5.2: the progress wording of its own guide instead of block E's | 3 / 3 | same cost ($0.44) and nearly the same time (54 and 58 s) |
+
+## Effort guidance (Fable 5.1 "Consider all effort levels"; Opus 5.6, Sonnet 5.6, Fable 5.2, Opus 5.5 and Sonnet 5.5 "Calibrate effort")
+
+- Defaults: `high` on Fable 5.1, Opus 5 and Sonnet 5; `medium` on Opus 5.6, Sonnet 5.6, Opus 5.5 and Haiku 5.5 (their guides: start there). Fable 5.2 and Sonnet 5.5 default to `high` on the API. In Claude Code, Fable 5.2, Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 all start at `medium` (Claude Code's model-config doc and its 2.1.354 changelog). A level saved for Opus 5.5 or Sonnet 5.5 does not carry over to 5.6: set it again.
+- Opus 5.6: a level does not mean the same amount of thinking as on Opus 5.5, so test several, `low` included. Sonnet 5.6: `low` costs less than `medium` and often still beats Sonnet 5.5, but it checks its work less; try `max` last, because it can use many more tokens for no gain.
+- Sonnet 5.5's guide says start at `medium` for well-specified agentic coding and multistep tool use and move to `high` for harder or longer tasks. Re-measure every level per model and task; effort names do not map to the same thinking across models.
 - Sonnet 5.5 at `low` and `medium` is more likely to stop and check in before a long agentic task is done; try a higher level first. At `low` it can also report a change as done without running a check. At `xhigh`/`max` it can start its own review rounds and reviewer subagents: block N. To get less thinking, lower the effort level; asking it in the prompt to think less does not reliably reduce its thinking (the Opus 5.5 guide says the same for Opus 5.5).
 - Fable 5.2 by kind of work (its guide): `low` for quick back-and-forth, well-specified tasks and subagents (its `low` scored close to Fable 5.1 at higher levels); `medium` for interactive coding, chat and everyday knowledge work; `high` for hard coding, research, agentic work and long unattended runs, where most of the gain is already present; `xhigh` only where a gain was measured; `max` for measuring the model's ceiling. It stops early more often at `low` and `medium` (blocks O and M). At `high` and above it thinks before almost every reply, a greeting included, and a prompt line asking it to think less does not stop that at `medium` and above: lower the level instead. Effort barely changes how long its replies are; set length in the prompt.
 - Opus 5.5 at `medium` matches or beats Opus 5 at `high` on coding and knowledge work, and `low` comes close on several coding evaluations. It thinks more per level than Opus 5, most at `xhigh`/`max`: reserve those for measured gains.

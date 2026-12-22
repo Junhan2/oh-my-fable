@@ -19,6 +19,11 @@
 | 文字密集 | `Please remove all mannered prose.` |
 | 该有列表的地方没有 | 把禁止排版规则换成模块 I |
 | 总结中原文未标注引用 | 模块 J 示例 |
+| 想要大幅提升，却停在第一个小修改 | `/fable-moonshot` |
+| Opus 5.6 对小修改也反复检查 | 在完成标准里写明检查程度（"改动部分的测试跑一次"）；想固定下来，用 `/fable-audit` N26 的 CLAUDE.md 语句 |
+| 多个代理一起工作时，因其他代理反对而停下（Opus 5.6） | `/fable-audit` N27 的 CLAUDE.md 语句 |
+| 页面或图片很朴素（Opus 5.6） | 模块 S（`/fable` 会在要求好看的工作中附上） |
+| 回复过于简短、难以读懂（Opus 5.6） | 删除"宁可牺牲语法也要简洁"之类的旧写作规则（`/fable-audit` N28） |
 | 普通代码请求被拒绝 | Fable 5.1 上改问"有没有 bug？"；冷门语言附文档链接 |
 
 模块原文：[`skills/fable/references/prompt-blocks.md`](https://github.com/Junhan2/oh-my-fable/blob/main/skills/fable/references/prompt-blocks.md)

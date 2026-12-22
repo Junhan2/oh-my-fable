@@ -70,11 +70,21 @@ Neither changes anything on its own; run both when tidying a setup.
 
 ## Models
 
-### Does it work on Opus 5.5?
+### When do I use high-goal mode (`/fable-moonshot`)?
 
-Yes. Opus 5.5 is now Claude Code's default model, so from 2.2.0 the plugin is built on both guides together. Finish-the-task, scope limits, and progress updates come from both guides saying the same thing, and the unattended "don't stop on a progress report" paragraph (block M) comes from the Opus 5.5 guide.
+When you want something people look at or read, such as a page, a text or a plan, to be in another league and not just a bit better. That is where the tests showed the large gains. It also takes numbers such as speed or cost and problems that keep coming back, but where there is a score, the words "10,000x" alone gave a similar result. For small, clear fixes, ask as usual.
 
-The formatting rule, targeted edits, and batched tool calls come from the Fable 5.1 guide, so they may matter less on Opus 5.5, but they do no harm. Same for Sonnet 5.5, Haiku 5.5, Opus 5 and Sonnet 5. Sonnet 5.5 and Haiku 5.5 also start at `medium` effort in Claude Code and ignore a top-level `effortLevel` in user settings, which the status line shows.
+`/fable-moonshot <request>` runs one request this way, and so does a request that says "10,000x better" or "best in the world"; `/fable-moonshot on` keeps it on for every session. While it is on, the status line of a new session ends with `high-goal mode on`, runs take longer and use more of your limit. The rules are in [How it works](how-it-works.en.md#high-goal-mode).
+
+### Does it work on Opus 5.6?
+
+Yes. Opus 5.6 is the default model on most plans since Claude Code 2.1.354, and 2.10.0 follows the Opus 5.6 and Sonnet 5.6 guides. The Opus 5.6 guide says Claude Code does not need its texts, so the always-on rules did not grow; `/fable` adds the 5.6 texts when a request calls for them. An effort level saved for a 5.5 model does not carry over: both start at `medium`, so set it again with `/effort` if you need another one.
+
+### What about Opus 5.5 and the other models?
+
+It works the same. Finish-the-task, scope limits, and progress updates come from several guides saying the same thing, and the unattended "don't stop on a progress report" paragraph (block M) comes from the Opus 5.5 guide.
+
+The formatting rule, targeted edits, and batched tool calls come from the Fable 5.1 guide, so they may matter less on Opus 5.5, but they do no harm. Same for Sonnet 5.5, Haiku 5.5, Opus 5 and Sonnet 5. Sonnet 5.5 and Haiku 5.5 also start at `medium` effort in Claude Code and ignore a top-level `effortLevel` in user settings.
 
 On Haiku 5.5, `/fable` uses that guide's own search text instead of block H. Fable 5.2 starts at `medium` too and ignores the same key; from its guide the plugin adds block O in unattended sessions and subagents, and `/fable` attaches blocks P and Q by request.
 

@@ -71,9 +71,31 @@ claude plugin install oh-my-fable@oh-my-fable
 | 命令 | 何时 | 做什么 |
 |---|---|---|
 | `/fable` | 请求简短或模糊时 | 展示补全了目标、上下文、范围和完成标准的请求并直接执行 |
+| `/fable-moonshot` | 想要好几倍、领先几代的结果，而不是好一点时 | 以可能达到的极限为目标，与单独制作的竞争作品比较，交出最好的结果。`on`/`off` 可对所有会话开关 |
 | `/fable-status` | 想知道当前生效了什么时 | 一张表：版本、规则位置、模式、effort。不做任何修改 |
 | `/fable-audit` | 想知道自己的规则缺了指南的哪些内容时 | 把 CLAUDE.md 和规则文件对照指南。只读 |
 | `/fable-setup` | 想改默认值时（可选） | 移动规则位置、固定模式、检查冲突规则 |
+
+### 高目标模式
+
+```
+/fable-moonshot 把这个介绍页做得好 10000 倍
+```
+
+"再好一点"在第一个小修改处就结束了。给一个小修改够不到的目标，Claude 才会从头重新思考。这个思路来自 Lauren Tan 的["提示词应该听起来有点妄想"](https://x.com/poteto/status/2126754224843473374)。
+
+目标定得很高，但不由制作的一方来评判。能用数字衡量的工作由基准测试或测试判定。页面、文字、方案这类由人评判的工作，会让另一个子代理用同样的材料单独做一份竞争作品，再由不知道作者是谁的评审并排比较。达不到目标时，会如实汇报最好的结果和挡住它的极限。
+
+不用命令，直接说"好 10000 倍"、"世界最好"、"领先几代"，也会切换到这个模式。想一直开着，用 `/fable-moonshot on`；关闭用 `off`。
+
+与只在同一请求里加上"10000 倍"字样的结果做了盲评（Opus 5.6，[测量方法](docs/how-it-works.zh.md#高目标模式)）。
+
+| 工作 | 本模式获胜 | 每次费用 | 每次用时 |
+|---|---|---|---|
+| 页面 | 24 次中 24 次 | $0.81 → $6.01 | 5.8 分钟 → 22 分钟 |
+| 文字 | 144 次中 139 次 | $0.18 → $0.97 | 18 秒 → 2.5 分钟 |
+| 方案 | 48 次中 43 次 | $0.39 → $1.99 | 1.5 分钟 → 6.6 分钟 |
+| 速度等数字 | 没有差别 | $0.64 → $0.68 | 7.9 分钟 → 6.9 分钟 |
 
 ## 自动完成的事
 
@@ -85,9 +107,9 @@ claude plugin install oh-my-fable@oh-my-fable
 
 ## 支持的模型
 
-以 Opus 5.5（Claude Code 目前的默认模型）、Fable 5.2、Fable 5.1 为基准。在 Sonnet 5.5、Haiku 5.5、Opus 5、Sonnet 5 上同样适用。各模型的差异见[工作原理](docs/how-it-works.zh.md#模型差异)。
+以 Opus 5.6（Claude Code 目前的默认模型）、Sonnet 5.6、Fable 5.2、Fable 5.1 为基准。在 Opus 5.5、Sonnet 5.5、Haiku 5.5、Opus 5、Sonnet 5 上同样适用。各模型的差异见[工作原理](docs/how-it-works.zh.md#模型差异)。
 
-把 Anthropic 官方文档 [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)、[Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1)、[Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)，以及 Opus 5.5 指南指定为起点的 [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5) 的处方，装进一个钩子和四个技能。提示词模块原文基本照用。
+把 Anthropic 官方文档 [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)、[Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6)、[Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)、[Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1)、[Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)，以及 Opus 5.5 指南指定为起点的 [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5) 的处方，装进一个钩子和五个技能。提示词模块原文基本照用。
 
 ## 了解更多
 
