@@ -100,6 +100,49 @@ out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_JOB_DIR=/tmp/job)"
 expect "rules file v3, background: no second block E" "$out" lacks "$E_RECAP"
 expect "rules file v3: the notice to refresh it" "$out" has "Run /fable-setup refresh"
 
+# ---- high-goal mode (/fable-moonshot on): the switch, and what a session gets
+MOON_TEXT="aim several generations past the improvement asked for"
+moonshot() {   # moonshot on|off: the command the skill runs
+  env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" bash "$ROOT/hooks/session-start.sh" --moonshot "$1" 2>&1
+}
+setup hook-only
+expect "high-goal mode is off by default" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" lacks "$MOON_TEXT"
+expect "the switch says what it did" "$(moonshot on)" has "moonshot: on"
+expect "the switch creates the config file" "$(cat "$TMP/cfg/oh-my-fable.json")" is '{"moonshot": true}'
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "on: a new session gets the high-goal rules" "$out" has "$MOON_TEXT"
+expect "on: and still gets the base rules" "$out" has "$MAIN"
+expect "on: the status line says so" "$out" has "high-goal mode on"
+out="$(run '{"hook_event_name":"SubagentStart","agent_id":"a1","agent_type":"general-purpose"}')"
+expect "on: subagents do not get them" "$out" lacks "$MOON_TEXT"
+printf '{\n  "enabled": true,\n  "mode": "interactive"\n}\n' > "$TMP/cfg/oh-my-fable.json"
+moonshot on >/dev/null; moonshot off >/dev/null; moonshot on >/dev/null
+out="$(cat "$TMP/cfg/oh-my-fable.json")"
+expect "the switch keeps the other keys" "$out" has '"mode": "interactive"'
+expect "the switch writes its key once" "$(printf '%s' "$out" | grep -o moonshot | grep -c .)" is 1
+if command -v jq >/dev/null 2>&1; then
+  expect "the config file stays valid JSON" "$(jq -c . "$TMP/cfg/oh-my-fable.json" | tr -d '\r')" is '{"moonshot":true,"enabled":true,"mode":"interactive"}'
+fi
+moonshot off >/dev/null
+expect "off: nothing is added" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" lacks "$MOON_TEXT"
+printf 'not json' > "$TMP/cfg/oh-my-fable.json"
+expect "a file that is not JSON is left alone" "$(moonshot on)" has "not changed"
+expect "and keeps its text" "$(cat "$TMP/cfg/oh-my-fable.json")" is "not json"
+setup hook-only
+mkdir -p "$TMP/proj/.claude"; printf '{"moonshot": true}' > "$TMP/proj/.claude/oh-my-fable.json"
+expect "a project file cannot switch it on" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" lacks "$MOON_TEXT"
+setup rules-file
+moonshot on >/dev/null
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "on, rules file: the hook adds the high-goal rules" "$out" has "$MOON_TEXT"
+setup hook-only
+printf '# my own rules\n' > "$TMP/cfg/rules/oh-my-fable.md"; moonshot on >/dev/null
+out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"
+expect "on, a user-managed rules file: only the high-goal rules" "$out" has "$MOON_TEXT"
+expect "and no base rules" "$out" lacks "Deliver what was asked"
+printf '{"moonshot": true, "enabled": false}' > "$TMP/cfg/oh-my-fable.json"
+expect "a disabled plugin adds nothing" "$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)" empty
+
 # ---- the one-time line for the user: a welcome on a first install, the news only after an update
 setup hook-only
 out="$(run "$START" CLAUDE_CODE_ENTRYPOINT=cli)"

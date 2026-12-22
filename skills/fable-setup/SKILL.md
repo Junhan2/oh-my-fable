@@ -60,7 +60,7 @@ Ask in the user's language.
 ```json
 {"enabled": true, "mode": "auto", "delivery": "hook"}
 ```
-If the write is refused, print the JSON and path; defaults apply without a file.
+Keep any other key already in the file (`moonshot` is `/fable-moonshot`'s switch). If the write is refused, print the JSON and path; defaults apply without a file.
 
 **Rules text** = `always-on.md`; when unattended, the text of `rules-file-unattended.md` below its marker line (the
 unattended paragraphs after the heading, block E cut to its recap sentence). English regardless of the user's language.

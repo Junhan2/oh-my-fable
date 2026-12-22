@@ -38,6 +38,7 @@ most directly support and state the assumption inside the prompt.
 | Research | look up, investigate, names of tools or models, anything time-sensitive | sourced answer; search the name as the user wrote it |
 | Writing | write, summarise, draft a doc or post | text in the requested shape, no mannered prose |
 | Long deliverable | full rewrite, multi-section doc, big table, whole file | as above plus the long-output note (block G) |
+| High goal | a huge multiplier ("10,000x"), "several generations ahead", "문샷" | the target as given, never shrunk to what looks realistic: the goal field reads today's value → target, and done names a check you do not judge yourself. After printing the block, load `fable-moonshot` with the Skill tool and follow its steps 3 and 4 |
 
 ## Step 3 · Compose
 Write task-specific parts (goal, context, scope, done) in the user's language so they can check them. Keep every guide block in English verbatim; never translate a block.

@@ -6,21 +6,24 @@
 #   PostToolUse     · (--post-tool-use) block N once per context, at the first tool call that runs at xhigh or max
 #                     (the live level, however it was set: saved, --effort, /effort or a model switch)
 #   --status      · print what is in effect (used by /fable-status); writes nothing
+#   --moonshot on|off · switch high-goal mode for every session (used by /fable-moonshot); writes the global config file
 # For the user (never Claude's context), on a new session: the status line (plugin option status_line, on by default),
 # one welcome line on the first session after install, one line saying what changed on the first session after an
 # update, and a notice when a copy of the rules (rules file or CLAUDE.md section) is older than this plugin's text.
 #
 # Config (optional). Global: $CLAUDE_CONFIG_DIR/oh-my-fable.json (default ~/.claude)  Project: $CLAUDE_PROJECT_DIR/.claude/oh-my-fable.json
-#   {"enabled": true, "mode": "auto" | "interactive" | "unattended", "delivery": "hook" | "rules-file" | "claude-md"}
+#   {"enabled": true, "mode": "auto" | "interactive" | "unattended", "delivery": "hook" | "rules-file" | "claude-md", "moonshot": false}
 # mode "auto" (default): unattended when Claude Code was started through the SDK or headless mode
 # (CLAUDE_CODE_ENTRYPOINT is sdk-cli, sdk-ts, or sdk-py; `claude -p`, Agent SDK apps, and agent harnesses set
 # this); otherwise background when CLAUDE_JOB_DIR is set ("Set by Claude Code in each background session", env-vars
 # doc; seen in the SessionStart hook on 2.1.345); interactive otherwise (terminal, IDE). The SessionStart hook input
 # carries no permission mode and not always the model, so these two variables are the only per-session signals.
 # CLAUDE_CODE_SESSION_ATTENDED is not documented, so --status only shows it.
-# Merge rule: a project file may only turn the plugin OFF ("enabled": false). "mode" and "delivery" are read
-# from the global file only, so a cloned repository cannot switch an agent to unattended mode.
-# Defaults: enabled, auto, hook.
+# Merge rule: a project file may only turn the plugin OFF ("enabled": false). "mode", "delivery" and "moonshot" are read
+# from the global file only, so a cloned repository cannot switch an agent to unattended or high-goal mode.
+# Defaults: enabled, auto, hook, high-goal mode off.
+# High-goal mode ("moonshot": true): the main session also gets moonshot.md, under every delivery, since no rules file or
+# CLAUDE.md section carries it. Subagents do not: the lead passes the target on in its brief when it matters.
 #
 # Where the base rules come from, in this order:
 #   1. a CLAUDE.md section between oh-my-fable:start / oh-my-fable:end (static, user-managed): hook adds no rules,
@@ -59,6 +62,18 @@ CFG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"   # Claude Code moves settings, rules 
 GLOBAL="$CFG/oh-my-fable.json"
 LOCAL="$PROJ/.claude/oh-my-fable.json"
 STATUS=false; [ "${1:-}" = "--status" ] && STATUS=true
+# --moonshot on|off: set the "moonshot" key of the global config file and keep everything else in it. A file that holds no
+# JSON object is left alone.
+if [ "${1:-}" = "--moonshot" ]; then
+  case "${2:-}" in on) new='"moonshot": true';; off) new='"moonshot": false';; *) echo "usage: session-start.sh --moonshot on|off" >&2; exit 2;; esac
+  t='{}'; [ -s "$GLOBAL" ] && t="$(<"$GLOBAL")"
+  case "$t" in *"{"*"}"*) ;; *) echo "not changed: $GLOBAL holds no JSON object" >&2; exit 1;; esac
+  re='"moonshot"[[:space:]]*:[[:space:]]*(true|false)'
+  if [[ $t =~ $re ]]; then old="${BASH_REMATCH[0]}"; t="${t/"$old"/$new}"
+  else rest="${t#*"{"}"; sep=', '; re='^[[:space:]]*[}]'; [[ $rest =~ $re ]] && sep=''; t="{$new$sep$rest"; fi
+  { mkdir -p "$CFG" && printf '%s\n' "$t" > "$GLOBAL"; } 2>/dev/null || { echo "not changed: cannot write $GLOBAL" >&2; exit 1; }
+  echo "moonshot: $2 ($GLOBAL)"; exit 0
+fi
 # The plugin's data folder (CLAUDE_PLUGIN_DATA, kept across updates) is used only when its name carries the plugin's
 # id; a path without it was inherited from another plugin's process and is not ours to write to. NMARK records that
 # block N is in this session's context, so PostToolUse adds it once. Hook processes get the session id in
@@ -142,6 +157,7 @@ if [ "$MODE" = auto ]; then
   esac
 fi
 fval "$GLOBAL" delivery; [ -n "$VAL" ] && DELIVERY="$VAL"
+MOONSHOT=off; fval "$GLOBAL" moonshot; [ "$VAL" = true ] && MOONSHOT=on
 
 # Where do the base rules come from? STATE: disabled | claude-md | rules-file | user-rules | hook-only
 STATE=hook-only; BASE=""; RULES_V=""; RULES_TEXT=""; PLUGIN_V=""; vre='oh-my-fable:rules v([0-9]+)'
@@ -183,6 +199,7 @@ case "$STATE" in
   disabled)   HOW="disabled by config";;
 esac
 STATUS_LINE="oh-my-fable ${VERSION:-?} · mode $MODE$AUTO · rules: $HOW"
+[ "$MOONSHOT" = on ] && [ "$STATE" != disabled ] && STATUS_LINE="$STATUS_LINE · high-goal mode on"
 # a rules file newer than this plugin copy: the session started before an update, or this folder's plugin is older
 NOTICE=""
 if [ "$STATE" = rules-file ] && [ -n "$PLUGIN_V" ]; then
@@ -219,9 +236,9 @@ if [ "$STATUS" = true ]; then
   if [ -n "${CLAUDE_EFFORT:-}" ]; then EFFORT="$CLAUDE_EFFORT"; SRC=live
   elif [ -n "${CLAUDE_CODE_EFFORT_LEVEL:-}" ]; then EFFORT="$CLAUDE_CODE_EFFORT_LEVEL"; SRC=env
   else EFFORT="(not known outside a session; /effort shows it)"; SRC="(n/a)"; fi
-  printf 'plugin_version: %s\nconfig_dir: %s\nproject_dir: %s\nentrypoint: %s\nenabled: %s\nmode: %s%s\nmode_reason: %s\njob_dir: %s\nsession_attended: %s\ndelivery_config: %s\nrules_source: %s\nbase_file: %s\nrules_file_version: %s\nplugin_rules_version: %s\neffort: %s\neffort_source: %s\nsubagents: %s\nnotice: %s\n' \
+  printf 'plugin_version: %s\nconfig_dir: %s\nproject_dir: %s\nentrypoint: %s\nenabled: %s\nmode: %s%s\nmode_reason: %s\njob_dir: %s\nsession_attended: %s\nmoonshot: %s\ndelivery_config: %s\nrules_source: %s\nbase_file: %s\nrules_file_version: %s\nplugin_rules_version: %s\neffort: %s\neffort_source: %s\nsubagents: %s\nnotice: %s\n' \
     "${VERSION:-?}" "$CFG" "$PROJ" "${CLAUDE_CODE_ENTRYPOINT:-(none)}" "$ENABLED" "$MODE" "$AUTO" "$MODE_WHY" "${JOB:-(not set)}" \
-    "${CLAUDE_CODE_SESSION_ATTENDED:-(not set)} (reference only: not documented, not used for the mode)" "$DELIVERY" "$STATE" "${BASE:-(none)}" "${RULES_V:-(n/a)}" "${PLUGIN_V:-?}" "$EFFORT" "${SRC:-(n/a)}" "$SUB" "${NOTICE:-(none)}"
+    "${CLAUDE_CODE_SESSION_ATTENDED:-(not set)} (reference only: not documented, not used for the mode)" "$MOONSHOT" "$DELIVERY" "$STATE" "${BASE:-(none)}" "${RULES_V:-(n/a)}" "${PLUGIN_V:-?}" "$EFFORT" "${SRC:-(n/a)}" "$SUB" "${NOTICE:-(none)}"
   exit 0
 fi
 
@@ -299,6 +316,11 @@ case "$STATE" in
     [ "$MODE" = interactive ] || CTX="$CTX$P2$UNATTENDED"
     CTX="$CTX"$'\n'"$REST";;
 esac
+if [ "$MOONSHOT" = on ]; then   # the user's own switch, so it applies under every delivery
+  rd "$HERE/moonshot.md"
+  [ -n "$CTX" ] || CTX="# Working rules (oh-my-fable), this session"
+  CTX="$CTX${P2}The user keeps high-goal mode (/fable-moonshot) on for every session; the user's standing rules for it follow.$P2$TXT"
+fi
 
 if [ -z "$EVENT" ]; then
   # run by hand (/fable-setup verification, curious users): plain text, status last
