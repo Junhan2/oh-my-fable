@@ -48,11 +48,12 @@ loaded this skill yourself, one sentence with the target and the check is enough
   visuals look better than they need to be.
 - Beat a strong rival. The starting point and your own earlier version are too easy to beat, so for work that people look at,
   read or use, have a fresh subagent that has not seen yours make the best version it can from the same material while you
-  make yours. The judge first takes each one in the way its reader will, once and at normal speed, and says in a sentence
-  what it understood and would do next: an idea that needs explaining, or that shows off, loses to one that lands at once.
-  Then it decides by the outcome the user wants, and names the weakest part and what the best in the field would have done
-  there. For something people operate, it goes through their real task in both, step by step, looking for wrong results,
-  skipped steps and lost work. Use one judge a round and go on until yours wins clearly, for at most five rounds.
+  make yours. The judge of a text or a page first takes each one in the way its reader will, once and at normal speed, and
+  says in a sentence what it understood and would do next: an idea that needs explaining, or that shows off, loses to one
+  that lands at once. The judge of something people operate first goes through their real task in both, step by step, looking
+  for wrong results, skipped steps and lost work. Every judge then decides by the outcome the user wants, and names the
+  weakest part and what the best in the field would have done there. Use one judge a round and go on until yours wins
+  clearly, for at most five rounds.
 - Keep the best version, not the last. Fix what weakens the core and leave the rest: a result that answers every objection
   with one more rule, exception or section gets worse, and in this plugin's tests the texts judged most often came out
   weakest. Save the version of each round, let the last judge choose among all of them and the rival without knowing the
