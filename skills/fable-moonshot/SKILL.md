@@ -24,8 +24,10 @@ Something people operate gets both. By asking for a leap the user has asked for 
 review rounds or reviewer subagents is meant for ordinary requests and does not stop the judge or the rival here.
 
 Save the versions first and start the judge in the next step: started together, it sits waiting for files that are not there
-yet. Start every judge and rival with `effort: "medium"` where the Agent tool takes it, whatever this session runs at. At
-`max`, a rival for one short text was still working after 14 minutes.
+yet. Start every judge and rival with `effort: "medium"` where the Agent tool takes it, whatever this session runs at: at
+`max`, a rival for one short text was still working after 14 minutes. When this session itself runs at `xhigh` or `max`, carry
+on, and tell the user once, in the report at the latest, that this mode did at least as well at `/effort medium` and was
+several times faster there.
 
 When the user typed the command, open your first message, before any tool call, with the request in one fenced block titled
 `개선된 요청` (or `Improved request`), in the user's language, with four fields: `목표: …` (today's value → the target),
@@ -46,11 +48,15 @@ loaded this skill yourself, one sentence with the target and the check is enough
   visuals look better than they need to be.
 - Beat a strong rival. The starting point and your own earlier version are too easy to beat, so for work that people look at,
   read or use, have a fresh subagent that has not seen yours make the best version it can from the same material while you
-  make yours. The judge goes through both the way the user will, step by step (reads it cold, follows the plan day by day,
-  traces the clicks through the code), and first notes where each one misleads them, breaks or loses their work. It decides
-  by the outcome the user wants, then names the weakest part and what the best in the field would have done there. Fix what
-  weakens the core and leave the rest: a result that answers every objection with one more rule, exception or section gets
-  worse, not better. Go on until yours wins clearly, for at most five rounds, and end on a check, not on an edit.
+  make yours. The judge first takes each one in the way its reader will, once and at normal speed, and says in a sentence
+  what it understood and would do next: an idea that needs explaining, or that shows off, loses to one that lands at once.
+  Then it decides by the outcome the user wants, and names the weakest part and what the best in the field would have done
+  there. For something people operate, it goes through their real task in both, step by step, looking for wrong results,
+  skipped steps and lost work. Use one judge a round and go on until yours wins clearly, for at most five rounds.
+- Keep the best version, not the last. Fix what weakens the core and leave the rest: a result that answers every objection
+  with one more rule, exception or section gets worse, and in this plugin's tests the texts judged most often came out
+  weakest. Save the version of each round, let the last judge choose among all of them and the rival without knowing the
+  order, and hand over the one it picks.
 - The target raises how good the result has to be, not what you may touch.
 
 **Stop** when the target is met, when you can show the limit that stops you, or when approaches that differ in kind bring no
