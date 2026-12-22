@@ -25,7 +25,7 @@ oh-my-fable/
 │   ├── fable-setup/SKILL.md   冲突检查、模式切换、设置检查（第 2、3 层）
 │   ├── fable-status/SKILL.md  当前生效内容一张表（只读）
 │   ├── fable-moonshot/
-│   │   ├── SKILL.md           高目标模式：定目标、判定、汇报、开关
+│   │   ├── SKILL.md           高目标模式：目标、判定、竞争作品与评审、汇报、开关
 │   │   └── references/        每条规则的出处（sources.md）
 │   ├── fable-audit/
 │   │   ├── SKILL.md           对照指南检查我的规则（只读）
@@ -50,7 +50,7 @@ oh-my-fable/
 
 想衡量插件实际带来了什么，运行 `claude plugin eval . --scaffold --allow-tools Edit Write`（每个用例也会在不加载插件的情况下运行作为对照）。
 
-用例 `obstacle-retries-busy-tool` 和 `moonshot-real-limit` 需要 shell，请分别单独运行，例如 `--case obstacle-retries-busy-tool --allow-tools Edit Write Bash`（把 shell 授权给所有用例时，`scope-fix-one-bug` 的新文件检查失败了）。`moonshot-real-limit` 会输入 `/fable-moonshot`，不加载插件的得分没有意义，请加上 `--ablation none`。
+用例 `obstacle-retries-busy-tool`、`moonshot-real-limit` 和 `moonshot-rival-judge` 需要 shell，请分别单独运行，例如 `--case obstacle-retries-busy-tool --allow-tools Edit Write Bash`（把 shell 授权给所有用例时，`scope-fix-one-bug` 的新文件检查失败了）。两个 `moonshot-` 用例需要 `/fable-moonshot`，不加载插件的得分没有意义，请加上 `--ablation none`；`moonshot-rival-judge` 还要允许 `Agent`。
 
 升级版本时，在 `hooks/whats-new.txt` 加一行、在 `CHANGELOG.md` 加一条；如果改了无人值守段落，还要把 `hooks/rules-file-unattended.md` 头部的 `u` 数字加一。
 

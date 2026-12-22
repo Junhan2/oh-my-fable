@@ -25,7 +25,7 @@ oh-my-fable/
 │   ├── fable-setup/SKILL.md   audit, mode switch, settings checklist (layers 2 and 3)
 │   ├── fable-status/SKILL.md  what is in effect, one table (read-only)
 │   ├── fable-moonshot/
-│   │   ├── SKILL.md           high-goal mode: setting the goal, what decides, the report, the switch
+│   │   ├── SKILL.md           high-goal mode: the goal, what decides, the rival and the judge, the report, the switch
 │   │   └── references/        where each rule comes from (sources.md)
 │   ├── fable-audit/
 │   │   ├── SKILL.md           scores your rules against the guides (read-only)
@@ -48,7 +48,7 @@ oh-my-fable/
 
 Issues and PRs are welcome. When the guide changes, update `hooks/always-on.md` (the injected text), `hooks/autonomy-unattended.md` (the unattended paragraphs), `hooks/rules-file.md` (bump the marker version), `hooks/rules-file-unattended.md`, `hooks/effort-high.md`, `skills/fable/references/prompt-blocks.md` (the full block list), and `skills/fable/SKILL.md` (its copies of blocks F, G, H, J, P, Q, R, S and T) together, then run `bash tests/context-size.sh`, `bash tests/hook-input.sh` and `bash tests/guide-drift.sh`.
 
-To measure what the plugin contributes, run `claude plugin eval . --scaffold --allow-tools Edit Write` (each case also runs without the plugin as a baseline). The cases `obstacle-retries-busy-tool` and `moonshot-real-limit` need a shell, so run each on its own, for example `--case obstacle-retries-busy-tool --allow-tools Edit Write Bash` (with the shell granted to every case, the new-files check of `scope-fix-one-bug` failed). `moonshot-real-limit` types `/fable-moonshot`, so its no-plugin score means nothing: add `--ablation none`.
+To measure what the plugin contributes, run `claude plugin eval . --scaffold --allow-tools Edit Write` (each case also runs without the plugin as a baseline). The cases `obstacle-retries-busy-tool`, `moonshot-real-limit` and `moonshot-rival-judge` need a shell, so run each on its own, for example `--case obstacle-retries-busy-tool --allow-tools Edit Write Bash` (with the shell granted to every case, the new-files check of `scope-fix-one-bug` failed). The two `moonshot-` cases need `/fable-moonshot`, so their no-plugin score means nothing: add `--ablation none`, and for `moonshot-rival-judge` also allow `Agent`.
 
 When you bump the version, add a line to `hooks/whats-new.txt` and an entry to `CHANGELOG.md`, and raise the `u` number in the header of `hooks/rules-file-unattended.md` if the unattended paragraphs changed.
 

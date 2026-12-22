@@ -101,7 +101,7 @@ expect "rules file v3, background: no second block E" "$out" lacks "$E_RECAP"
 expect "rules file v3: the notice to refresh it" "$out" has "Run /fable-setup refresh"
 
 # ---- high-goal mode (/fable-moonshot on): the switch, and what a session gets
-MOON_TEXT="aim several generations past the improvement asked for"
+MOON_TEXT="Treat a request as a high goal whenever its result can be measured or compared"
 moonshot() {   # moonshot on|off: the command the skill runs
   env -i HOME="$HOME" PATH="$PATH" CLAUDE_CONFIG_DIR="$TMP/cfg" bash "$ROOT/hooks/session-start.sh" --moonshot "$1" 2>&1
 }

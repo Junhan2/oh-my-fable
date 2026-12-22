@@ -281,6 +281,15 @@ N34) for agent prompts of your own.
 | Sonnet 5.6 "Limit questions and unrequested changes" | blocks A, D and L already say it |
 | Sonnet 5.6 "Speed up webpage edits", "Reduce pauses in computer use", "Save progress to memory", compaction and citation texts | tied to one product, tool or harness setting |
 
+**Tried as always-on text for one model, and left out** (2026-12-22, `medium` effort). A separate text per model has to earn
+its place, and none of these changed the result, so every model gets the same always-on rules.
+
+| Text | Runs with / without | What happened |
+|---|---|---|
+| Opus 5.6: how much to check, from Anthropic's post on Opus 5.6 | 14 / 14, three small fixes | every fix was right either way; with the text it ran tests about 5 times per run and without it about 4, at nearly the same cost ($0.24 and $0.23) |
+| Sonnet 5.6: block T in every session instead of on request | 10 / 10, reports that had to carry 6 or 12 facts | every fact was reported in every run, either way |
+| Fable 5.2: the progress wording of its own guide instead of block E's | 3 / 3 | same cost ($0.44) and nearly the same time (54 and 58 s) |
+
 ## Effort guidance (Fable 5.1 "Consider all effort levels"; Opus 5.6, Sonnet 5.6, Fable 5.2, Opus 5.5 and Sonnet 5.5 "Calibrate effort")
 
 - Defaults: `high` on Fable 5.1, Opus 5 and Sonnet 5; `medium` on Opus 5.6, Sonnet 5.6, Opus 5.5 and Haiku 5.5 (their guides: start there). Fable 5.2 and Sonnet 5.5 default to `high` on the API. In Claude Code, Fable 5.2, Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 all start at `medium` (Claude Code's model-config doc and its 2.1.354 changelog). A level saved for Opus 5.5 or Sonnet 5.5 does not carry over to 5.6: set it again.
